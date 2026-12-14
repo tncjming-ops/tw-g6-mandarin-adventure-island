@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六年級國語文冒險闖關島｜第7～12課＆學習地圖三、四</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+        /* 自訂動畫與卡片樣式 */
+        .stage-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stage-card:hover {
+            transform: translateY(-4px);
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        /* 手術房錯別字點擊樣式 */
+        .char-btn {
+            transition: all 0.15s ease;
+        }
+        .char-btn:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+
+    <!-- 頂部導覽與總進度列 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="showHub()">
+                <span class="text-3xl">🧭</span>
+                <div>
+                    <h1 class="font-black text-lg sm:text-xl text-slate-800 tracking-tight">國語六上｜知識冒險闖關島</h1>
+                    <p class="text-xs text-slate-500 font-medium">第 7～12 課 ＆ 學習地圖三、四（過關標準：80%）</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full flex items-center gap-2">
+                    <span class="text-sm font-bold text-amber-800">通關徽章：</span>
+                    <span id="badge-count" class="text-base font-black text-amber-600">0 / 7</span>
+                </div>
+                <button onclick="showHub()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow transition">
+                    🗺️ 返回地圖
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. 關卡地圖總覽頁 (Hub) -->
+        <section id="hub-view" class="pop-in">
+            <!-- 說明橫幅 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100 mb-8 relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-block bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1 rounded-full mb-3">🎯 複習任務說明（全題庫 140 題）</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-3">挑戰七大關卡，每關 20 題制霸！</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                        每個關卡皆完整包含<strong>「🏥 漢字外科手術房（7題）」</strong>、<strong>「🎭 成語比手畫腳（7題）」</strong>與<strong>「🌪️ 課文順序大風吹（6題）」</strong>三大單元，全方位複習生字字音字形、延伸成語與課文段落大意。單關<strong>達到 80%（16題）</strong>即可獲得通關徽章！
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold">
+                        <span class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg">🏥 漢字外科手術房（7題）：生字錯別字、形近字與字音</span>
+                        <span class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg">🎭 成語比手畫腳（7題）：課文成語與生字延伸成語</span>
+                        <span class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg">🌪️ 課文順序大風吹（6題）：段落大意排序與文意推論</span>
+                    </div>
+                </div>
+                <div class="hidden md:block absolute right-8 bottom-4 text-8xl opacity-20 select-none">📚</div>
+            </div>
+
+            <!-- 7 大關卡卡片網格 -->
+            <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 由 JS 動態生成 7 個關卡卡片 -->
+            </div>
+
+            <!-- 全部通關慶祝區 (預設隱藏) -->
+            <div id="all-clear-banner" class="hidden mt-8 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center pop-in">
+                <div class="text-5xl mb-3">🏆🎉👑</div>
+                <h3 class="text-2xl sm:text-3xl font-black mb-2">太厲害了！全數 7 大關卡完美通關！</h3>
+                <p class="text-white/95 font-medium max-w-xl mx-auto">你已經完全掌握了第六冊第七課到第十二課以及學習地圖三、四的核心知識，準備好迎接考試挑戰吧！</p>
+            </div>
+        </section>
+
+        <!-- 2. 關卡進行視圖 (Stage Runner) -->
+        <section id="stage-view" class="hidden pop-in">
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                <!-- 關卡頂部資訊列 -->
+                <div id="stage-header" class="p-5 sm:p-6 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="stage-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white/20">第 1 關</span>
+                            <span id="unit-badge" class="text-xs font-black px-3 py-0.5 rounded-md bg-amber-400 text-slate-900">🏥 單元一：漢字外科手術房</span>
+                        </div>
+                        <h2 id="stage-title" class="text-xl sm:text-2xl font-black">關卡名稱</h2>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white/10 px-4 py-2 rounded-2xl">
+                        <div class="text-center">
+                            <div class="text-xs text-slate-300">目前題號</div>
+                            <div id="question-progress" class="font-black text-lg">1 / 20</div>
+                        </div>
+                        <div class="h-8 w-px bg-white/20"></div>
+                        <div class="text-center">
+                            <div class="text-xs text-slate-300">目前得分</div>
+                            <div id="current-score" class="font-black text-lg text-amber-400">0 %</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 三大單元進度指示條 -->
+                <div class="grid grid-cols-3 border-b border-slate-200 text-center text-xs sm:text-sm font-black bg-slate-50">
+                    <div id="tab-unit-1" class="py-2.5 px-2 border-r border-slate-200 transition">🏥 1. 漢字手術房 (1-7)</div>
+                    <div id="tab-unit-2" class="py-2.5 px-2 border-r border-slate-200 transition">🎭 2. 成語比手畫腳 (8-14)</div>
+                    <div id="tab-unit-3" class="py-2.5 px-2 transition">🌪️ 3. 課文大風吹 (15-20)</div>
+                </div>
+
+                <!-- 規則提示條 -->
+                <div class="bg-indigo-50 border-b border-indigo-100 px-5 py-3 flex items-start gap-2.5 text-sm text-indigo-900">
+                    <span class="text-lg leading-none">💡</span>
+                    <p id="stage-rule" class="font-medium leading-snug">關卡玩法說明</p>
+                </div>
+
+                <!-- 題目互動核心區 -->
+                <div id="question-container" class="p-5 sm:p-8">
+                    <!-- 動態渲染題目內容 -->
+                </div>
+
+                <!-- 即時解析與回饋區 -->
+                <div id="feedback-box" class="hidden mx-5 sm:mx-8 mb-6 p-5 rounded-2xl border-2">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl">✅</span>
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-black text-lg mb-1">答對了！</h4>
+                            <p id="feedback-desc" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+                            下一題 ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 單關結算視圖 (Result View) -->
+        <section id="result-view" class="hidden pop-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200 max-w-2xl mx-auto text-center">
+                <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+                <h2 id="result-heading" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">關卡挑戰完成！</h2>
+                <p id="result-sub" class="text-slate-600 mb-6">讓我們看看你的複習成果：</p>
+
+                <div class="bg-slate-50 rounded-2xl p-6 mb-6 border border-slate-200">
+                    <div class="text-sm font-bold text-slate-500 mb-1">本關正確率（過關門檻：80%）</div>
+                    <div id="result-score" class="text-5xl font-black text-indigo-600 mb-3">100%</div>
+                    <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden">
+                        <div id="result-bar" class="h-full bg-emerald-500 transition-all duration-700" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div id="result-message" class="p-4 rounded-2xl text-sm font-bold mb-8"></div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="retryStage()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                        🔄 重新挑戰本關
+                    </button>
+                    <button onclick="showHub()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                        🗺️ 回到關卡地圖
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 遊戲資料與核心互動邏輯 -->
+    <script>
+        /**
+         * 7 大關卡完整題庫與遊戲設定
+         * 每個關卡皆包含 20 題（每題 5 分，滿分 100%，答對 16 題即達 80% 過關門檻）：
+         * - 第 1～7 題：unit: 1 -> 🏥 漢字外科手術房（含「點擊錯字手術」與「生字字音字形診斷」）
+         * - 第 8～14 題：unit: 2 -> 🎭 成語比手畫腳（含「動作比畫猜成語」與「生字延伸成語情境運用」）
+         * - 第 15～20 題：unit: 3 -> 🌪️ 課文順序大風吹（含「段落大意排序」與「課文內容因果推論」）
+         */
+        const STAGES = [
+            {
+                id: 1,
+                lesson: "第七課《大小剛好的鞋子》",
+                title: "第1關：仰光與埃及的常識診療室",
+                badgeIcon: "👟",
+                color: "rose",
+                rule: "本關共 20 題，依序挑戰「漢字手術房（7題）」、「成語比手畫腳（7題）」與「課文大風吹（6題）」，複習第七課生字（仰、緬、踝、絨、濺、襬、弄、恣、批、徑、謹、恰、乏、皆、嗤）與課文！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊句子中寫錯的「生字」，進行手術修正：",
+                        wrongSentence: "在緬甸，無論男女，正式服裝都是長到腳裸的紗籠，配上紅色呢絨牛皮拖鞋。",
+                        wrongChar: "裸",
+                        options: ["踝", "顆", "課", "窠"],
+                        correctOption: "踝",
+                        explanation: "「腳踝」（ㄏㄨㄞˊ）是指小腿與腳之間兩側突起的部位，部首是「足」部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出雨水弄溼衣服這段描述中的「錯別字」：",
+                        wrongSentence: "要是拖鞋比腳大，每走一步就會濺起地上的雨水，把紗籠的下擺弄得溼答答。",
+                        wrongChar: "擺",
+                        options: ["襬", "罷", "柏", "伯"],
+                        correctOption: "襬",
+                        explanation: "「下襬」（ㄅㄞˇ）指衣服下端邊緣，與衣物有關所以是「衣」部；「擺」則是搖動或陳設。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出作者反省自己態度這句話中的「錯別字」：",
+                        wrongSentence: "我卻用自己既有的想法看待這件事，甚至姿意批判他們的行徑。",
+                        wrongChar: "姿",
+                        options: ["恣", "資", "咨", "諮"],
+                        correctOption: "恣",
+                        explanation: "「恣意」（ㄗˋ ㄧˋ）指放縱、任性，下面是「心」部；「姿」是指容貌或形態。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出句子中寫錯的「生字」並縫合修正：",
+                        wrongSentence: "從那一刻起，我學會了放下舊經驗，尊重並勤記在地生活的智慧。",
+                        wrongChar: "勤",
+                        options: ["謹", "僅", "緊", "瑾"],
+                        correctOption: "謹",
+                        explanation: "「謹記」（ㄐㄧㄣˇ ㄐㄧˋ）是牢牢記住的意思，言部；「勤」則是勤勞。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出句子中嘲笑別人的「錯別字」：",
+                        wrongSentence: "當他對別人齒之以鼻的當下，顯現出的或許正是自己最欠缺常識的一面。",
+                        wrongChar: "齒",
+                        options: ["嗤", "癡", "痴", "持"],
+                        correctOption: "嗤",
+                        explanation: "「嗤之以鼻」（ㄔ ㄓ ㄧˇ ㄅㄧˊ）是用鼻子發出冷笑，表示輕蔑，所以是「口」部的「嗤」。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組「　」中的生字，哪一組讀音完全相同？",
+                        options: [
+                            "「仰」光／信「仰」",
+                            "「緬」甸／「麵」包",
+                            "呢「絨」／「戒」備",
+                            "行「徑」／「經」過"
+                        ],
+                        correctOption: "「仰」光／信「仰」",
+                        explanation: "「仰」皆讀作ㄧㄤˇ。緬(ㄇㄧㄢˇ)/麵(ㄇㄧㄢˋ)；絨(ㄖㄨㄥˊ)/戒(ㄐㄧㄝˋ)；徑(ㄐㄧㄥˋ)/經(ㄐㄧㄥ)。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【部首病歷表 7/7】關於第七課生字的部首配對，下列哪一個選項是「錯誤」的？",
+                        options: [
+                            "「皆」：白部（正確應為比部，注意！）",
+                            "「濺」：水部",
+                            "「乏」：丿部",
+                            "「批」：手部"
+                        ],
+                        correctOption: "「皆」：白部（正確應為比部，注意！）",
+                        explanation: "「皆」（ㄐㄧㄝ）的部首是「比」部，不是白部喔！這是考試最常考的部首陷阱。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：雙手抱胸，抬起下巴，從鼻子裡發出「哼！」的一聲冷笑，表示非常看不起對方。",
+                        options: ["嗤之以鼻", "刮目相看", "五體投地", "洗耳恭聽"],
+                        correctOption: "嗤之以鼻",
+                        explanation: "「嗤之以鼻」形容用鼻子冷笑，表示極度輕蔑、看不起。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：大家經過這家店門口都直接走過去，連一個停下來詢問或光顧的人都沒有，顯得非常冷清。",
+                        options: ["乏人問津", "門庭若市", "水洩不通", "絡繹不絕"],
+                        correctOption: "乏人問津",
+                        explanation: "「乏人問津」比喻事物受到冷落，沒有人過問或嘗試。課文中形容埃及公車上沒人坐過的熱椅座。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：張開雙臂畫出東南西北四個大海，再比出「一模一樣、完全標準」的手勢。",
+                        options: ["放之四海而皆準", "井底之蛙", "畫蛇添足", "盲人摸象"],
+                        correctOption: "放之四海而皆準",
+                        explanation: "「放之四海而皆準」比喻道理或標準普遍適用，任何地方都行得通。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 11/7】由生字「仰」延伸的成語：比喻對某人極度崇敬、嚮往，甚至連他坐過的車、走過的路都想追隨。這是哪個成語？",
+                        clue: "🎭 動作提示：抬頭望著高山，接著做出「跟在後面步行追隨」的動作。",
+                        options: ["高山仰止", "仰人鼻息", "前俯後仰", "垂頭喪氣"],
+                        correctOption: "高山仰止",
+                        explanation: "「高山仰止」比喻對高尚品德的仰慕。「仰人鼻息」則是依賴別人生活。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 12/7】由生字「徑」延伸的成語：比喻做事不走正當途徑，只想走小路投機取巧。這是哪個成語？",
+                        clue: "🎭 動作提示：放著寬廣的大馬路不走，偏偏彎腰鑽進旁邊狹窄的小路。",
+                        options: ["行不由徑", "另闢蹊徑", "大相徑庭", "捷足先登"],
+                        correctOption: "另闢蹊徑",
+                        explanation: "「另闢蹊徑」指另外開闢一條新路，比喻獨創一種新風格或新方法；「行不由徑」則是比喻為人正直不走邪路。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】由生字「謹」延伸的成語：形容說話、做事都非常小心謹慎，絲毫不敢大意。這是哪個成語？",
+                        clue: "🎭 動作提示：先捂住嘴巴思考，再躡手躡腳、小心翼翼的往前踏出每一步。",
+                        options: ["謹言慎行", "敷衍了事", "粗心大意", "魯莽行事"],
+                        correctOption: "謹言慎行",
+                        explanation: "「謹言慎行」指言語行動小心謹慎，不隨便。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語造句應用 14/7】下列哪一個句子使用「受用不盡」最恰當？",
+                        clue: "💬 語境提示：課文中提到，尊重在地智慧的啟發讓作者在緬甸工作的十年中「受用不盡」。",
+                        options: [
+                            "老師教我們的閱讀筆記方法，讓我在升上國中後依然受用不盡。",
+                            "這碗牛肉麵太大碗了，我吃了一半就覺得受用不盡。",
+                            "颱風天風雨交加，讓出門上班的人們感到受用不盡。",
+                            "他因為忘記帶傘淋成落湯雞，真是受用不盡。"
+                        ],
+                        correctOption: "老師教我們的閱讀筆記方法，讓我在升上國中後依然受用不盡。",
+                        explanation: "「受用不盡」指獲得的好處或益處極大，一輩子也享用不完。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照第七課《大小剛好的鞋子》全課段落大意，排出正確順序：",
+                        items: [
+                            "在仰光雨季看到路人拖鞋，回憶起初到緬甸時對「小一號拖鞋」的不解與批評。",
+                            "得知緬甸人穿小一號拖鞋是為了避免濺起雨水弄溼紗籠，學會尊重在地智慧。",
+                            "舉出在埃及攝氏 45 度公車上，大家反而搶坐別人剛坐過椅子的例子。",
+                            "體悟常識並非「放之四海而皆準」，對這雙大小剛好的拖鞋感到滿心歡喜。"
+                        ],
+                        explanation: "全課脈絡：緬甸經驗（破除成見）➔ 埃及經驗（印證觀點）➔ 總結體悟（改變思考方式）。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【語文讀寫大風吹 16/6】根據第七課「語文讀寫」，作者將日常觀察寫成動人文章的四個步驟順序為何？",
+                        items: [
+                            "仔細觀察：發現緬甸人穿拖鞋時腳跟都露在外面。",
+                            "展現好奇：心想既然重視舒適度，為何要買小一號拖鞋？",
+                            "提問探索：向當地朋友詢問穿小一號拖鞋的原因。",
+                            "得到答案：原來是雨季長，避免鞋子比腳大濺溼紗籠下襬。"
+                        ],
+                        explanation: "寫作四步驟：「仔細觀察 ➔ 展現好奇 ➔ 提問探索 ➔ 得到答案」。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文內容推論 17/6】為什麼緬甸人平時穿夾腳拖喜歡買「小一號」，讓腳跟露在外面？",
+                        options: [
+                            "因為雨季長，鞋子若比腳大，走路會濺起雨水弄溼長到腳踝的紗籠",
+                            "因為緬甸的製鞋工廠缺乏材料，只能生產小尺寸的鞋子",
+                            "因為緬甸天氣太熱，把腳跟露在外面比較通風涼快",
+                            "因為小一號的拖鞋價格比較便宜，可以節省開銷"
+                        ],
+                        correctOption: "因為雨季長，鞋子若比腳大，走路會濺起雨水弄溼長到腳踝的紗籠",
+                        explanation: "這是當地因應半年以上雨季與傳統服飾「紗籠」所發展出的生活智慧。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文內容推論 18/6】在埃及的公車上，為什麼大家反而搶著坐別人剛坐過的位子，空位卻乏人問津？",
+                        options: [
+                            "因為當地氣溫高達 45 度，而人體體溫只有 37 度，有人坐過的椅子反而更涼快",
+                            "因為埃及人喜歡熱鬧，習慣大家輪流坐同一個位子聯絡感情",
+                            "因為空位上面通常都會積滿沙漠吹進來的沙塵",
+                            "因為埃及公車規定只能坐靠走道的座位"
+                        ],
+                        correctOption: "因為當地氣溫高達 45 度，而人體體溫只有 37 度，有人坐過的椅子反而更涼快",
+                        explanation: "人體 37 度在 45 度的高溫環境中成了「冷氣」，這正是當地人才懂的常識。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【主旨與名言 19/6】課文最後「朵朵對我說」引用美國威廉·詹姆士的名言：「若你能改變思考方式，就能改變你的人生。」這與課文哪個行為最呼應？",
+                        options: [
+                            "作者放下舊經驗，不再用自己的標準批評別人，反而感受到滿心愉悅",
+                            "作者決定從此以後在任何國家都只穿跑鞋，不穿拖鞋",
+                            "作者認為每個人的常識都應該統一規定",
+                            "作者決定搬去埃及定居，體驗不同的氣候"
+                        ],
+                        correctOption: "作者放下舊經驗，不再用自己的標準批評別人，反而感受到滿心愉悅",
+                        explanation: "換位思考、尊重差異，能讓我們看見世界更寬廣的一面。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文細節理解 20/6】課文開頭與結尾都寫到作者在仰光看著腳上的拖鞋，這種寫作手法稱為什麼？",
+                        options: [
+                            "首尾呼應法（開頭引發回憶，結尾點出心境轉變與體悟）",
+                            "開門見山法（第一句就直接說出全篇文章的道理）",
+                            "誇飾修辭法（把拖鞋的大小誇大描述）",
+                            "設問修辭法（用一連串問句結束文章）"
+                        ],
+                        correctOption: "首尾呼應法（開頭引發回憶，結尾點出心境轉變與體悟）",
+                        explanation: "開頭在仰光雨季看到拖鞋想起往事，結尾看著自己腳上的拖鞋走進雨中，結構完整且前後呼應。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                lesson: "第八課《狐假虎威》",
+                title: "第2關：戰國寓言多義字工坊",
+                badgeIcon: "🦊",
+                color: "amber",
+                rule: "本關共 20 題！完整複習第八課生字（策、劉、纂、寓、鷸、蚌、述、赫、詢、畏、吾、遂、諷、虛、妨、蔽、誘）以及文言文「之」字用法與故事因果！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊背景說明中的「錯別字」並進行修正：",
+                        wrongSentence: "戰國策是由西漢劉向所編篡，記載戰國時期各國的政治大事及君臣間的言論。",
+                        wrongChar: "篡",
+                        options: ["纂", "算", "蒜", "幕"],
+                        correctOption: "纂",
+                        explanation: "「編纂」（ㄗㄨㄢˇ）是編輯資料成書，下面是「糸」部；「篡」則是奪取。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出故事背景介紹中的「錯別字」：",
+                        wrongSentence: "楚國大將昭奚恤聲名顯郝，楚宣王聽說北方各國對他畏懼不已，便詢問緣由。",
+                        wrongChar: "郝",
+                        options: ["赫", "赤", "赦", "嚇"],
+                        correctOption: "赫",
+                        explanation: "「聲名顯赫」（ㄏㄜˋ）形容名聲非常盛大顯著，兩個「赤」字組成「赫」。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出課文賞析中的「錯別字」：",
+                        wrongSentence: "寓言是一種文學體裁，常含有勸喻或風刺的意味。",
+                        wrongChar: "風",
+                        options: ["諷", "瘋", "楓", "峰"],
+                        correctOption: "諷",
+                        explanation: "「諷刺」（ㄈㄥˇ ㄘˋ）是用含蓄或尖銳的話語指責嘲笑，言部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出多元思考這段話中的「錯別字」：",
+                        wrongSentence: "對於各種事物不可只看表面，要深入觀察思考，才不會被表象所蒙弊。",
+                        wrongChar: "弊",
+                        options: ["蔽", "避", "幣", "閉"],
+                        correctOption: "蔽",
+                        explanation: "「蒙蔽」（ㄇㄥˊ ㄅㄧˋ）指隱瞞欺騙、遮蔽真相，艸部；「弊」則是壞處或作弊。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出句中的「錯別字」：",
+                        wrongSentence: "狐狸是為了嚇人而虛張聲勢，還是為了求生而急中生智？不訪深入思考。",
+                        wrongChar: "訪",
+                        options: ["妨", "防", "仿", "坊"],
+                        correctOption: "妨",
+                        explanation: "「不妨」（ㄅㄨˋ ㄈㄤˊ）表示可以、無害，女部；「訪」則是拜訪。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組生字的讀音，哪一組完全正確？",
+                        options: [
+                            "「鷸」蚌相爭：ㄩˋ ㄅㄤˋ",
+                            "編「纂」：ㄘㄨㄢˋ",
+                            "「誘」導：ㄒㄧㄡˋ",
+                            "故「遂」與之行：ㄓㄨˊ"
+                        ],
+                        correctOption: "「鷸」蚌相爭：ㄩˋ ㄅㄤˋ",
+                        explanation: "「鷸蚌」讀作ㄩˋ ㄅㄤˋ；纂(ㄗㄨㄢˇ)；誘(ㄧㄡˋ)；遂(ㄙㄨㄟˋ)。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【形近字辨析 7/7】「寓言故事、偶爾遇見、隅角、愚笨」這四個詞語中的形近字，哪一個是「艸部」？",
+                        options: [
+                            "以上皆非！「寓」是宀部，「偶」是人部，「隅」是阜部，「愚」是心部",
+                            "「寓」是艸部",
+                            "「偶」是艸部",
+                            "「愚」是艸部"
+                        ],
+                        correctOption: "以上皆非！「寓」是宀部，「偶」是人部，「隅」是阜部，「愚」是心部",
+                        explanation: "「寓」是宀（ㄇㄧㄢˊ）部，意指居住、寄託（將道理寄託在故事中）。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出《戰國策》成語：",
+                        clue: "🎭 動作提示：小狐狸大搖大擺走在前面，背後卻緊跟著一隻張牙舞爪的大老虎，把路邊小動物都嚇跑了。",
+                        options: ["狐假虎威", "虎頭蛇尾", "調虎離山", "與虎謀皮"],
+                        correctOption: "狐假虎威",
+                        explanation: "「狐假虎威」比喻憑藉別人的權勢恐嚇、欺壓他人。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出《戰國策》成語：",
+                        clue: "🎭 動作提示：長嘴水鳥緊緊啄住河蚌，河蚌也死死夾住鳥嘴，結果旁邊的漁夫輕鬆把兩者一起抓走。",
+                        options: ["鷸蚌相爭", "螳螂捕蟬", "鶴立雞群", "鶯歌燕舞"],
+                        correctOption: "鷸蚌相爭",
+                        explanation: "「鷸蚌相爭，漁翁得利」比喻雙方爭執不下，兩敗俱傷，讓第三者得利。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出《戰國策》成語：",
+                        clue: "🎭 動作提示：比賽畫一條蛇，明明已經最先畫好了，卻又多此一舉幫蛇畫上四隻腳，結果反而輸掉比賽。",
+                        options: ["畫蛇添足", "畫龍點睛", "杯弓蛇影", "打草驚蛇"],
+                        correctOption: "畫蛇添足",
+                        explanation: "「畫蛇添足」出自《戰國策》，比喻多此一舉，反而不恰當。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 11/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：其實心裡很害怕、沒有真本事，卻故意把胸膛挺得高高的、大聲吼叫來嚇唬別人。",
+                        options: ["虛張聲勢", "胸有成竹", "臨危不亂", "心平氣和"],
+                        correctOption: "虛張聲勢",
+                        explanation: "「虛張聲勢」指假裝出強大的氣勢，以嚇唬或迷惑別人。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 12/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：在最危急、快被吃掉的一瞬間，腦袋突然「叮！」一聲閃出一個絕妙的好主意。",
+                        options: ["急中生智", "束手無策", "江郎才盡", "弄巧成拙"],
+                        correctOption: "急中生智",
+                        explanation: "「急中生智」指在緊急情況下突然想出應付的好辦法。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】課文名言：「要獨立思考問題，不要人云亦云。」請問「人云亦云」是什麼意思？",
+                        clue: "🎭 動作提示：前面的人舉右手說「對」，後面的人連想都沒想就跟著舉右手說「對」。",
+                        options: [
+                            "別人怎麼說，自己也跟著怎麼說，沒有主見",
+                            "形容天空中的雲朵變化多端",
+                            "形容大家同心協力完成一件事",
+                            "形容說話非常有條理、有說服力"
+                        ],
+                        correctOption: "別人怎麼說，自己也跟著怎麼說，沒有主見",
+                        explanation: "「人云亦云」指沒有獨立思考能力，只會附和別人的意見。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 14/7】由生字「畏」延伸的成語：形容說話或做事毫無顧忌、膽大妄為，不知道害怕。這是哪個成語？",
+                        clue: "🎭 動作提示：雙手叉腰、昂首闊步，完全無視旁邊的警告標誌。",
+                        options: ["無所畏懼", "畏首畏尾", "望而生畏", "後生可畏"],
+                        correctOption: "無所畏懼",
+                        explanation: "「無所畏懼」指什麼都不怕；「畏首畏尾」則是形容膽小怕事、顧慮太多。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照《狐假虎威》原文的故事情節，排回正確順序：",
+                        items: [
+                            "虎求百獸而食之，得狐。",
+                            "狐曰：「子無敢食我也，天帝使我長百獸……」",
+                            "虎以為然，故遂與之行。",
+                            "獸見之皆走。虎不知獸畏己而走也，以為畏狐也。"
+                        ],
+                        explanation: "原文四層次：虎得狐 ➔ 狐欺虎 ➔ 虎隨狐行 ➔ 獸畏虎走，虎誤以為畏狐。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【背景脈絡大風吹 16/6】江乙為何要向楚宣王說《狐假虎威》的故事？請排列這段歷史背景的因果順序：",
+                        items: [
+                            "楚國大將昭奚恤聲名顯赫，北方各國都很怕他。",
+                            "楚宣王覺得奇怪，詢問大臣江乙其中的緣由。",
+                            "江乙講了狐假虎威的寓言來比喻。",
+                            "點明北方各國真正害怕的不是昭奚恤，而是楚宣王強大的武力。"
+                        ],
+                        explanation: "大臣江乙透過寓言巧妙進諫，既說明事實又顧全君王面子。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【文言文義理解 17/6】「天帝使我『長』百獸，今子食我，是逆天帝命也。」句中的『長』字讀音與意思為何？",
+                        options: [
+                            "讀作ㄓㄤˇ，意思是「管理、統領」",
+                            "讀作ㄔㄤˊ，意思是「長度很長」",
+                            "讀作ㄓㄤˇ，意思是「長大成人」",
+                            "讀作ㄔㄤˊ，意思是「永遠長存」"
+                        ],
+                        correctOption: "讀作ㄓㄤˇ，意思是「管理、統領」",
+                        explanation: "這裡「長」作動詞用，讀作ㄓㄤˇ，指擔任首領、管理百獸。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【文言文義理解 18/6】「虎以為『然』，故『遂』與之行。」這句話中的『然』和『遂』分別是什麼意思？",
+                        options: [
+                            "然：對、正確；遂：就、於是",
+                            "然：燃燒；遂：追逐",
+                            "然：然而、但是；遂：順利",
+                            "然：自然；遂：隧道"
+                        ],
+                        correctOption: "然：對、正確；遂：就、於是",
+                        explanation: "「以為然」是認為狐狸說的話是對的；「故遂與之行」是所以就跟著狐狸一起走。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【文言之字辨析 19/6】「觀百獸『之』見我而敢不走乎？」這句話中的『之』字屬於什麼詞性與用法？",
+                        options: [
+                            "助詞，連接「百獸」與「見我」，沒有特別的意思",
+                            "代名詞，代替「老虎」",
+                            "代名詞，代替「狐狸」",
+                            "動詞，意思是「到、往」"
+                        ],
+                        correctOption: "助詞，連接「百獸」與「見我」，沒有特別的意思",
+                        explanation: "根據語文讀寫，此處的「之」是助詞，使句意成為「看看百獸看見我（這件事）有誰敢不逃跑」。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【寓言寓意推論 20/6】讀完《狐假虎威》後，下列哪一項不是這則寓言帶給我們的啟示？",
+                        options: [
+                            "遇到危險時，應該學會欺騙朋友來保護自己",
+                            "不可倚仗別人的權勢作威作福、欺壓他人",
+                            "看事情不能只看表面現象，要深入觀察思考",
+                            "要具備獨立思考能力，不要輕易被表象蒙蔽"
+                        ],
+                        correctOption: "遇到危險時，應該學會欺騙朋友來保護自己",
+                        explanation: "寓言旨在諷刺倚勢欺人者，並提醒人們看清事物真相，而非鼓勵欺騙。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                lesson: "第九課《空城計》",
+                title: "第3關：西城縣心理戰大風吹",
+                badgeIcon: "🪕",
+                color: "indigo",
+                rule: "本關共 20 題！完整複習第九課生字（亭、支、縣、懿、剩、魏、旗、幟、崗、倘、姓、僮、薰、諸、葛、撤、慎、丞）以及《三國演義》經典智謀！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】軍情緊急！請點擊戰報中的「錯別字」並修正：",
+                        wrongSentence: "孔明傳令，要將士藏好所有旗幟，各人堅守崗位，不得隨意走動或高聲宣鬧。",
+                        wrongChar: "宣",
+                        options: ["喧", "暄", "瑄", "渲"],
+                        correctOption: "喧",
+                        explanation: "「喧鬧」（ㄒㄩㄢ ㄋㄠˋ）與聲音吵鬧有關，所以是「口」部的「喧」。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出軍令狀中的「錯別字」：",
+                        wrongSentence: "每一座城門由二十名士兵扮作百姓，負責清掃街道，躺若魏軍到了，不可任意行動。",
+                        wrongChar: "躺",
+                        options: ["倘", "趟", "淌", "敞"],
+                        correctOption: "倘",
+                        explanation: "「倘若」（ㄊㄤˇ ㄖㄨㄛˋ）是假使、如果的意思，人部；「躺」則是平臥。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出描述孔明神態這段話中的「錯別字」：",
+                        wrongSentence: "孔明披上外衣，戴上頭巾，帶著兩個書僮和一張琴，氣定神閒的勳著香、彈著琴。",
+                        wrongChar: "勳",
+                        options: ["薰", "熏", "訓", "遜"],
+                        correctOption: "薰",
+                        explanation: "「薰香」（ㄒㄩㄣ ㄒㄧㄤ）用香料燃燒發出香氣，艸部；「勳」則是功勞（如：功勳）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出司馬懿評估戰況這句話中的「錯別字」：",
+                        wrongSentence: "司馬懿回答：「諸葛亮平生謹填，不會輕易冒險。如今城門大開，必有埋伏。」",
+                        wrongChar: "填",
+                        options: ["慎", "鎮", "真", "瞋"],
+                        correctOption: "慎",
+                        explanation: "「謹慎」（ㄐㄧㄣˇ ㄕㄣˋ）指小心慎重，心部；「填」則是填補。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出將士稱讚孔明這句話中的「錯別字」：",
+                        wrongSentence: "將士們驚魂未定，不解的問：「為何司馬懿一見到丞相便立即徹兵？」",
+                        wrongChar: "徹",
+                        options: ["撤", "澈", "轍", "撒"],
+                        correctOption: "撤",
+                        explanation: "「撤兵」（ㄔㄜˋ ㄅㄧㄥ）是退兵、收回軍隊，手部；「徹」則是貫通（如：徹底）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組「　」中的生字，哪一組讀音完全正確？",
+                        options: [
+                            "司馬「懿」：ㄧˋ／旗「幟」：ㄓˋ",
+                            "「丞」相：ㄔㄥˊ／書「僮」：ㄓㄨㄤˋ",
+                            "堅守「崗」位：ㄍㄤˇ／「魏」軍：ㄨㄟˋ",
+                            "「倘」若：ㄕㄤˋ／「諸」葛亮：ㄓㄨ"
+                        ],
+                        correctOption: "司馬「懿」：ㄧˋ／旗「幟」：ㄓˋ",
+                        explanation: "書「僮」讀ㄊㄨㄥˊ；堅守「崗」位讀ㄍㄤ（一聲）；「倘」若讀ㄊㄤˇ。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【部首病歷表 7/7】關於第九課生字「旗、幟、魏、縣」的部首，下列何者正確？",
+                        options: [
+                            "「旗」是方部，「幟」是巾部，「魏」是鬼部，「縣」是糸部",
+                            "「旗」是斤部，「幟」是音部，「魏」是委部，「縣」是目部",
+                            "「旗」是方部，「幟」是戈部，「魏」是女部，「縣」是系部",
+                            "「旗」是人部，「幟」是巾部，「魏」是鬼部，「縣」是心部"
+                        ],
+                        correctOption: "「旗」是方部，「幟」是巾部，「魏」是鬼部，「縣」是糸部",
+                        explanation: "「旗」（方部）、「幟」（巾部，布帛做的旗子）、「魏」（鬼部）、「縣」（糸部）都是常考部首！"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：聽到敵軍大軍壓境的消息，眾人嚇得雙手發抖、腳步慌亂，完全不知道該怎麼辦。",
+                        options: ["驚慌失措", "氣定神閒", "神機妙算", "撫掌而笑"],
+                        correctOption: "驚慌失措",
+                        explanation: "「驚慌失措」形容嚇得慌張，手足無措，不知如何是好。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：面對城下十五萬大軍，孔明依然呼吸平穩、面帶微笑，從容不迫的彈著古琴。",
+                        options: ["氣定神閒", "驚魂未定", "迫不得已", "蜂擁而來"],
+                        correctOption: "氣定神閒",
+                        explanation: "「氣定神閒」形容心情平靜、神態安詳從容。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：城門口的士兵低著頭專心掃地，好像旁邊完全沒有十五萬敵軍存在一樣泰然自若。",
+                        options: ["旁若無人", "鬼鬼祟祟", "手忙腳亂", "膽戰心驚"],
+                        correctOption: "旁若無人",
+                        explanation: "「旁若無人」形容神態自然、鎮定，好像旁邊沒有別人一樣。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 11/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：將士們紛紛抱拳鞠躬，佩服丞相擁有驚人的智慧與精準的計謀，連神鬼都無法預測。",
+                        options: ["神機妙算", "弄巧成拙", "紙上談兵", "杞人憂天"],
+                        correctOption: "神機妙算",
+                        explanation: "「神機妙算」形容驚人的機智與巧妙的謀略。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 12/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：雖然敵軍已經撤退了，但將士們拍著胸口、大口喘氣，嚇壞的心情都還沒平復下來。",
+                        options: ["驚魂未定", "喜出望外", "眉開眼笑", "得意忘形"],
+                        correctOption: "驚魂未定",
+                        explanation: "「驚魂未定」指受驚後心情還沒有平靜下來。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】由生字「旗」延伸的成語：比喻戰場上大獲全勝，剛一開戰就取得勝利。這是哪個成語？",
+                        clue: "🎭 動作提示：戰鼓剛敲響、戰旗剛舉起來，就立刻高舉雙手歡呼勝利！",
+                        options: ["旗開得勝", "旗鼓相當", "偃旗息鼓", "重整旗鼓"],
+                        correctOption: "旗開得勝",
+                        explanation: "「旗開得勝」比喻事情剛開始就取得好成績；「偃旗息鼓」則是指放倒軍旗、停止敲鼓，比喻停止行動。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【課文名言成語 14/7】課末「朵朵對我說」引用《孫子兵法》：「知彼知己，百戰不殆。」句中的『不殆』是什麼意思？",
+                        clue: "💡 語境提示：了解敵人也了解自己，打一百場仗都不會有危險或失敗。",
+                        options: [
+                            "不會有危險、不會失敗",
+                            "不會覺得疲倦懈怠",
+                            "不會等待太久的時間",
+                            "不會帶太多武器出門"
+                        ],
+                        correctOption: "不會有危險、不會失敗",
+                        explanation: "「殆」（ㄉㄞˋ）是危險、失敗的意思。「知彼知己，百戰不殆」正是孔明能成功運用空城計的關鍵。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照《空城計》的故事發展，排出正確的段落順序：",
+                        items: [
+                            "街亭失守，司馬懿率十五萬大軍逼近僅剩二千五百名士兵的西城縣。",
+                            "孔明傳令藏起旗幟、打開四座城門，自己在城樓上焚香彈琴。",
+                            "司馬懿親自查看後，懷疑城內有埋伏，下令全軍朝北方山路撤退。",
+                            "孔明向將士解釋空城計的原因，並指出已派關興、張苞在北方山路埋伏。"
+                        ],
+                        explanation: "全課結構：危機發生 ➔ 設下空城計 ➔ 司馬懿中計撤退 ➔ 孔明揭曉謀略。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【佈陣步驟大風吹 16/6】孔明發現魏軍殺來後，依序採取了哪些行動來布置空城計？請排列順序：",
+                        items: [
+                            "登上城門遠望，確認魏軍分兩路朝西城縣殺來。",
+                            "傳令將士藏好所有旗幟，堅守崗位不得高聲喧鬧。",
+                            "命令士兵打開四座城門，每門由二十名士兵扮作百姓掃街。",
+                            "披上外衣、戴頭巾，帶兩名書僮與古琴端坐城樓薰香彈琴。"
+                        ],
+                        explanation: "孔明的行動由外而內、步步為營，營造出「城內有重兵埋伏、故意誘敵」的假象。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【因果推論 17/6】司馬懿的先鋒來到城下不敢前進，司馬懿為什麼要「親自坐上快馬一探究竟」？",
+                        options: [
+                            "因為他笑而不信城門大開卻無人把守，想親自確認虛實",
+                            "因為他想親自進城聽諸葛亮彈琴",
+                            "因為先鋒部隊迷路了，找不到西城縣的城門",
+                            "因為他急著要去北方山路追捕關興和張苞"
+                        ],
+                        correctOption: "因為他笑而不信城門大開卻無人把守，想親自確認虛實",
+                        explanation: "司馬懿「善於隨機應變」，不輕信傳言而親自觀察，卻也因此掉進孔明設計的心理陷阱。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【心理戰分析 18/6】司馬懿看到孔明在城樓彈琴後，為什麼不顧兒子司馬昭的疑問，堅持下令撤退？",
+                        options: [
+                            "因為他認定諸葛亮「平生謹慎，不會輕易冒險」，推斷城內必有埋伏",
+                            "因為他覺得十五萬大軍長途跋涉太累了，想回家休息",
+                            "因為他聽到城樓上的琴聲太好聽，不忍心攻打西城縣",
+                            "因為他發現西城縣裡面根本沒有糧草"
+                        ],
+                        correctOption: "因為他認定諸葛亮「平生謹慎，不會輕易冒險」，推斷城內必有埋伏",
+                        explanation: "孔明正是摸透了司馬懿對自己「平生謹慎」的印象，才大膽反其道而行！"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文細節理解 19/6】孔明最後拍手大笑說：「如果我是司馬懿，就不會輕率的退兵啊！」這句話展現了孔明什麼心態？",
+                        options: [
+                            "慶幸自己的險計成功，也坦言這場心理戰其實非常驚險",
+                            "嘲笑司馬懿一點帶兵打仗的能力都沒有",
+                            "後悔自己沒有趁機追擊司馬懿的十五萬大軍",
+                            "覺得當丞相太無聊了，想改行當音樂家"
+                        ],
+                        correctOption: "慶幸自己的險計成功，也坦言這場心理戰其實非常驚險",
+                        explanation: "這句話展現了孔明的謙遜與清醒——他知道「空城計」只能用一次，全靠摸透對手心理才得以脫險。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【文白對照 20/6】《三國演義》原文：「司馬懿乃魏之名將，今統十五萬精兵到此。」句中的『乃』和『統』分別是什麼意思？",
+                        options: [
+                            "乃：是；統：率領",
+                            "乃：於是；統：統一",
+                            "乃：竟然；統：總統",
+                            "乃：忍耐；統：統計"
+                        ],
+                        correctOption: "乃：是；統：率領",
+                        explanation: "對照課文白話「司馬懿是魏國名將，今日率領十五萬精兵前來」，就能清楚掌握「乃（是）、統（率領）」的意思。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                lesson: "學習地圖三《事實與觀點＆寓言寓意》",
+                title: "第4關：思辨小偵探訓練營",
+                badgeIcon: "🔍",
+                color: "teal",
+                rule: "本關共 20 題！把學習地圖三的核心閱讀策略轉化為三大挑戰：「語詞字形診斷（7題）」、「寓言成語比手畫腳（7題）」與「閱讀步驟大風吹（6題）」！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊定義說明中的「錯別字」並修正：",
+                        wrongSentence: "事實是指可以被驗証的事物或事件；觀點則是個人表達自己的信念或看法。",
+                        wrongChar: "証",
+                        options: ["證", "政", "症", "正"],
+                        correctOption: "證",
+                        explanation: "「驗證」（ㄧㄢˋ ㄓㄥˋ）是檢驗證明的意思，應使用「證」字。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出閱讀說明中的「錯別字」：",
+                        wrongSentence: "在文章中，事實和觀點會相互交職，目的是為了強調作者想要傳達的想法。",
+                        wrongChar: "職",
+                        options: ["織", "識", "積", "隻"],
+                        correctOption: "織",
+                        explanation: "「交織」（ㄐㄧㄠ ㄓ）比喻錯綜複雜地合在一起，糸部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出寓言介紹中的「錯別字」：",
+                        wrongSentence: "寓言是一種表現哲理的故事，更想透過故事跟讀者分享具有訓悔的教育意義。",
+                        wrongChar: "悔",
+                        options: ["誨", "晦", "海", "敏"],
+                        correctOption: "誨",
+                        explanation: "「訓誨」（ㄒㄩㄣˋ ㄏㄨㄟˋ）是教導、訓誡的意思，言部；「悔」則是懊悔。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出閱讀方法中的「錯別字」：",
+                        wrongSentence: "分析故事脈絡，找出角色之間的互動與前因後果，就能歸吶出寓言的寓意。",
+                        wrongChar: "吶",
+                        options: ["納", "內", "訥", "鈉"],
+                        correctOption: "納",
+                        explanation: "「歸納」（ㄍㄨㄟ ㄋㄚˋ）是彙集整理並推論出結論，糸部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出句子中的「錯別字」：",
+                        wrongSentence: "智慧型手機讓人際互動變得疏離，要盡量避免過度依懶。",
+                        wrongChar: "懶",
+                        options: ["賴", "籟", "辣", "束"],
+                        correctOption: "賴",
+                        explanation: "「依賴」（ㄧ ㄌㄞˋ）是倚靠、仰賴的意思，貝部；「懶」則是懶惰。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【詞義手術台 6/7】「智慧型手機讓人際互動變得『疏離』。」句中的『疏離』是什麼意思？",
+                        options: [
+                            "關係冷淡、不親密、有距離感",
+                            "距離住家非常遙遠",
+                            "把頭髮梳得整整齊齊",
+                            "把人群疏散離開現場"
+                        ],
+                        correctOption: "關係冷淡、不親密、有距離感",
+                        explanation: "「疏離」在此形容人與人之間的感情與互動變得冷淡、缺乏連結。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【形近字辨析 7/7】「驗證、症候群、政見、爭執」這四個詞語中的國字，哪一個字讀音為「ㄓㄥ」？",
+                        options: [
+                            "「爭」執（ㄓㄥ）",
+                            "驗「證」（ㄓㄥˋ）",
+                            "「症」候群（ㄓㄥˋ）",
+                            "「政」見（ㄓㄥˋ）"
+                        ],
+                        correctOption: "「爭」執（ㄓㄥ）",
+                        explanation: "「爭」讀一聲ㄓㄥ；證、症、政皆讀四聲ㄓㄥˋ。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【寓言成語比手畫腳 8/7】運用學習地圖三的方法，猜出這則寓言成語：",
+                        clue: "🎭 動作提示：一隻小青蛙坐在深深的井底抬頭看天，以為天空只有井口那麼大。",
+                        options: ["井底之蛙", "如魚得水", "畫龍點睛", "亡羊補牢"],
+                        correctOption: "井底之蛙",
+                        explanation: "「井底之蛙」比喻見識狹隘、自以為是的人。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【寓言成語比手畫腳 9/7】運用學習地圖三的方法，猜出這則寓言成語：",
+                        clue: "🎭 動作提示：農夫在田裡撿到一隻撞樹暈倒的兔子後，就放下鋤頭天天守在樹旁等下一隻兔子自己撞上來。",
+                        options: ["守株待兔", "狡兔三窟", "動如脫兔", "狐假虎威"],
+                        correctOption: "守株待兔",
+                        explanation: "「守株待兔」比喻不知變通，妄想不勞而獲。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【寓言成語比手畫腳 10/7】運用學習地圖三的方法，猜出這則寓言成語：",
+                        clue: "🎭 動作提示：發現羊圈破了一個洞少了一隻羊，趕緊拿木板把洞修補好，避免剩下的羊再跑掉。",
+                        options: ["亡羊補牢", "順手牽羊", "歧路亡羊", "羊入虎口"],
+                        correctOption: "亡羊補牢",
+                        explanation: "「亡羊補牢」比喻犯錯或受損失後及時補救，還不算太晚。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【寓言成語比手畫腳 11/7】運用學習地圖三的方法，猜出這則寓言成語：",
+                        clue: "🎭 動作提示：對著一頭正在吃草的牛彈奏優美的古琴，但牛完全聽不懂，依然低頭吃草。",
+                        options: ["對牛彈琴", "九牛一毛", "汗牛充棟", "初生之犢"],
+                        correctOption: "對牛彈琴",
+                        explanation: "「對牛彈琴」比喻對不懂道理的人講深奧的道理，白費口舌。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【思辨語詞比手畫腳 12/7】請看動作提示猜出思辨相關成語：",
+                        clue: "🎭 動作提示：雙手比出「1」和「2」兩個不同的方向，表示兩個人對同一件事有不同的看法與主張。",
+                        options: ["見仁見智", "異口同聲", "不約而同", "眾口鑠金"],
+                        correctOption: "見仁見智",
+                        explanation: "「見仁見智」指對同一個問題，不同的人從不同的立場或角度會有不同的看法，正符合「觀點」的特性！"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【思辨語詞比手畫腳 13/7】請看動作提示猜出思辨相關成語：",
+                        clue: "🎭 動作提示：拿著放大鏡仔細檢查每一個證據，根據真實的事實去尋找真相，絕不憑空猜測。",
+                        options: ["實事求是", "捕風捉影", "道聽塗說", "無中生有"],
+                        correctOption: "實事求是",
+                        explanation: "「實事求是」指從實際情況出發，探求事物的真實性。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【思辨語詞比手畫腳 14/7】請看動作提示猜出思辨相關成語：",
+                        clue: "🎭 動作提示：蒙住自己的眼睛，卻以為別人都看不到自己偷鈴鐺。",
+                        options: ["掩耳盜鈴", "畫餅充飢", "自相矛盾", "刻舟求劍"],
+                        correctOption: "掩耳盜鈴",
+                        explanation: "「掩耳盜鈴」比喻自己欺騙自己，明明掩蓋不住的事偏要設法掩蓋。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【閱讀方法大風吹 15/6】請依照學習地圖三「讀懂寓言中的寓意」四個步驟，排出正確順序：",
+                        items: [
+                            "看題目：讀懂題目的字面意思（如：狐狸假借老虎威風）。",
+                            "找角色：找到主要角色，看他做了什麼事、為什麼這麼做。",
+                            "找關鍵句：注意故事中揭露真相的精采細節描述。",
+                            "分析故事脈絡：找出角色間的互動與前因後果，歸納寓意。"
+                        ],
+                        explanation: "掌握這四個步驟，就能有系統地解讀任何一則寓言故事！"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【思辨歷程大風吹 16/6】根據學習地圖三，讀者在閱讀包含「事實與觀點」的文章時，應如何進行思考？請排列順序：",
+                        items: [
+                            "閱讀文章，區分哪些句子是可以驗證的「事實」。",
+                            "辨識哪些句子是作者個人的「觀點」與評價。",
+                            "思考作者如何用事實來支持並說服讀者接受他的觀點。",
+                            "根據文章裡的「事實」，形成自己獨特的「觀點」。"
+                        ],
+                        explanation: "讀者不一定要全盤接受作者的觀點，而是要學會依據事實建立獨立思考。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【事實 vs 觀點判別 17/6】下列哪一個句子屬於「客觀事實」？",
+                        options: [
+                            "緬甸人穿小一號的拖鞋，腳跟露在外面。",
+                            "緬甸人喜歡穿小一號的鞋子真是沒有常識。",
+                            "智慧型手機讓生活變得更有趣，是現代人不可缺少的工具。",
+                            "狐假虎威是《戰國策》裡最有趣的一篇寓言。"
+                        ],
+                        correctOption: "緬甸人穿小一號的拖鞋，腳跟露在外面。",
+                        explanation: "「緬甸人穿小一號拖鞋」是可以透過觀察驗證的現象，屬於事實；其餘皆為主觀評價（觀點）。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【事實 vs 觀點判別 18/6】下列哪一個句子屬於「主觀觀點」？",
+                        options: [
+                            "智慧型手機讓人際互動變得疏離，要盡量避免過度依賴。",
+                            "智慧型手機具有拍照、錄影和上網等功能。",
+                            "戰國策是由西漢劉向所編纂的典籍。",
+                            "人的正常體溫約為攝氏三十七度。"
+                        ],
+                        correctOption: "智慧型手機讓人際互動變得疏離，要盡量避免過度依賴。",
+                        explanation: "「讓人際互動變得疏離、要避免過度依賴」是個人的看法與建議，屬於觀點。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【觀念澄清 19/6】關於「觀點」的敘述，下列哪一項是正確的？",
+                        options: [
+                            "觀點沒有絕對的對或錯之分，且在接收到新訊息後可能會改變",
+                            "觀點必須經過科學實驗證明完全正確才能說出來",
+                            "全班同學對同一件事的觀點必須一模一樣",
+                            "一旦形成了某個觀點，一輩子都不能改變"
+                        ],
+                        correctOption: "觀點沒有絕對的對或錯之分，且在接收到新訊息後可能會改變",
+                        explanation: "學習地圖三明確指出：觀點沒有對或錯之分，當一個人接收到更多訊息後，也可能改變原本的觀點。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【作者寫作目的 20/6】為什麼作者在報導或文章中，常常會將「事實」和「觀點」相互交織？",
+                        options: [
+                            "為了用事實作為證據，強調並說服讀者相信作者想要傳達的觀點",
+                            "因為作者自己也分不清楚什麼是事實、什麼是觀點",
+                            "為了故意讓讀者讀得昏頭轉向",
+                            "因為規定每一段都必須有一句事實配一句觀點"
+                        ],
+                        correctOption: "為了用事實作為證據，強調並說服讀者相信作者想要傳達的觀點",
+                        explanation: "有事實支撐的觀點才具有說服力，這也是我們寫作議論文或說明文的重要技巧。"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                lesson: "第十課《耶誕節》",
+                title: "第5關：小婦人溫馨場景拼圖",
+                badgeIcon: "🎄",
+                color: "rose",
+                rule: "本關共 20 題！完整複習第十課生字（郊、慈、祥、劈、啪、零、厭、倦、辯、私、貧、係、趁、稍、罕、窺、烘、衷、鋼）以及《小婦人》四姐妹的情感成長！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊句子中寫錯的「生字」，進行手術修正：",
+                        wrongSentence: "喬走到母親背後，從她的肩頭上規看著信上的字，恐怕被母親看見自己落淚。",
+                        wrongChar: "規",
+                        options: ["窺", "規", "歸", "閨"],
+                        correctOption: "窺",
+                        explanation: "「窺看」（ㄎㄨㄟ）是從暗處或縫隙偷看，部首是「穴」部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出四姐妹讀信後感動落淚這段話中的「錯別字」：",
+                        wrongSentence: "四姐妹都默默的掉下眼淚，衰心覺得對不起父親，決定今後再也不抱怨了。",
+                        wrongChar: "衰",
+                        options: ["衷", "衰", "哀", "衣"],
+                        correctOption: "衷",
+                        explanation: "「衷心」（ㄓㄨㄥ ㄒㄧㄣ）指發自內心的；「衰」則是衰弱、衰退。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出美格嘆氣抱怨這句話中的「錯別字」：",
+                        wrongSentence: "唉！我真是厭卷這種苦日子啊！爸爸的財產要是保得住，生活就不會這麼辛苦了。",
+                        wrongChar: "卷",
+                        options: ["倦", "捲", "圈", "券"],
+                        correctOption: "倦",
+                        explanation: "「厭倦」（ㄧㄢˋ ㄐㄩㄢˋ）指對某事失去興趣、感到疲乏，人部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出喬為父親說話這段文字中的「錯別字」：",
+                        wrongSentence: "這時喬馬上為父親辨護：「爸爸不是故意破產的，他是因為設立學校才不幸失敗的。」",
+                        wrongChar: "辨",
+                        options: ["辯", "辦", "瓣", "辮"],
+                        correctOption: "辯",
+                        explanation: "「辯護」（ㄅㄧㄢˋ ㄏㄨˋ）是用言語申辯保護，中間是「言」部；「辨」則是分辨（中間是刀部）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出馬區夫人回家這段描寫中的「錯別字」：",
+                        wrongSentence: "馬區夫人親一親每個孩子後，臉上露出旱見的微笑說：「有一件讓大家高興的事呢！」",
+                        wrongChar: "旱",
+                        options: ["罕", "汗", "悍", "翰"],
+                        correctOption: "罕",
+                        explanation: "「罕見」（ㄏㄢˇ ㄐㄧㄢˋ）指稀少、難得見到，网部；「旱」則是乾旱。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組「　」中的生字，哪一組讀音完全正確？",
+                        options: [
+                            "「趁」她回來前：ㄔㄣˋ／「稍」微寬長：ㄕㄠ",
+                            "「劈」啪作響：ㄆㄧˋ／暖「烘」烘：ㄏㄨㄥˇ",
+                            "「慈」祥：ㄗˊ／「貧」窮：ㄆㄧㄣˊ",
+                            "「鋼」琴：ㄍㄤˋ／「郊」外：ㄐㄧㄠ"
+                        ],
+                        correctOption: "「趁」她回來前：ㄔㄣˋ／「稍」微寬長：ㄕㄠ",
+                        explanation: "「劈」啪作響讀ㄆㄧ（一聲）；暖「烘」烘讀ㄏㄨㄥ（一聲）；「慈」祥讀ㄘˊ；「鋼」琴讀ㄍㄤ（一聲）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【部首病歷表 7/7】關於第十課生字「衷、貧、係、祥」的部首，下列何者正確？",
+                        options: [
+                            "「衷」是衣部，「貧」是貝部，「係」是人部，「祥」是示部",
+                            "「衷」是中部，「貧」是分部，「係」是糸部，「祥」是羊部",
+                            "「衷」是心部，「貧」是貝部，「係」是人部，「祥」是示部",
+                            "「衷」是衣部，「貧」是八部，「係」是小部，「祥」是衣部"
+                        ],
+                        correctOption: "「衷」是衣部，「貧」是貝部，「係」是人部，「祥」是示部",
+                        explanation: "「衷」字外衣內中，部首是「衣」部；「貧」與財富有關是「貝」部；「祥」是福氣吉兆，部首是「示」部。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：抓起桌上的東西全往自己懷裡塞，一點都不願意分給別人，只在乎自己的利益。",
+                        options: ["自私自利", "捨己為人", "大公無私", "樂善好施"],
+                        correctOption: "自私自利",
+                        explanation: "「自私自利」指只顧自己的利益，不顧別人。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：把嘴巴拉上拉鍊，搖搖手表示「絕對不能說出去，要保住給媽媽的驚喜！」",
+                        options: ["嚴守秘密", "暢所欲言", "不打自招", "洩漏天機"],
+                        correctOption: "嚴守秘密",
+                        explanation: "「嚴守秘密」指嚴格保守秘密不外洩。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出課文中的擬聲詞：",
+                        clue: "🎭 動作提示：壁爐裡的木柴正在燃燒，發出清脆的爆裂聲響，讓房間變得好溫暖。",
+                        options: ["劈啪作響", "鴉雀無聲", "震耳欲聾", "竊竊私語"],
+                        correctOption: "劈啪作響",
+                        explanation: "「劈啪作響」形容木柴燃燒或拍擊發出的連續爆裂聲。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 11/7】由生字「祥」延伸的成語：形容長輩面帶微笑、態度非常溫和慈愛。這是哪個成語？",
+                        clue: "🎭 動作提示：雙手合十微笑點頭，眼神充滿溫暖與關愛。",
+                        options: ["慈眉善目", "凶神惡煞", "張牙舞爪", "面目可憎"],
+                        correctOption: "慈眉善目",
+                        explanation: "「慈眉善目」形容人長相仁慈和善，正符合馬區夫人「慈祥」的形象。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 12/7】由生字「倦」延伸的成語：形容人非常勤奮，教導別人或自己學習都不知道疲倦。這是哪個成語？",
+                        clue: "🎭 動作提示：太陽下山了還點著燈看書、寫字，精神飽滿一點也不想睡覺。",
+                        options: ["孜孜不倦", "半途而廢", "遊手好閒", "萎靡不振"],
+                        correctOption: "孜孜不倦",
+                        explanation: "「孜孜不倦」指勤奮努力，不知疲倦（亦可用「誨人不倦」形容老師）。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】由生字「貧」延伸的成語：形容家裡非常窮困，除了一面牆壁外幾乎什麼家具都沒有。這是哪個成語？",
+                        clue: "🎭 動作提示：環顧房間四周，指著空蕩蕩的四面牆壁，兩手一攤表示什麼都沒有。",
+                        options: ["家徒四壁", "腰纏萬貫", "富可敵國", "豐衣足食"],
+                        correctOption: "家徒四壁",
+                        explanation: "「家徒四壁」形容家裡貧窮到了極點。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 14/7】由生字「衷」延伸的成語：形容心裡想的和嘴巴說的完全不一樣，非常虛偽。這是哪個成語？",
+                        clue: "🎭 動作提示：嘴巴笑著說「沒關係」，心裡卻生氣得直跺腳。",
+                        options: ["言不由衷", "由衷之言", "推心置腹", "開誠布公"],
+                        correctOption: "言不由衷",
+                        explanation: "「言不由衷」指說的話不是發自內心的；課文中四姐妹「衷心」覺得對不起父親則是真誠發自內心。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照第十課《耶誕節》的事件發展與四姐妹心境轉變，排出正確順序：",
+                        items: [
+                            "歲末降雪，得知今年沒有耶誕禮物，四姐妹因失望而抱怨生活辛苦。",
+                            "二姐喬為父親辯護，點醒大家貧窮沒關係，姐妹們決定秘密買禮物送媽媽。",
+                            "馬區夫人冒雪回家並帶來父親從戰場寄來的信，姐妹們圍在母親身邊看信。",
+                            "讀完父親溫暖的信後，四姐妹感動落淚並決定不再抱怨，晚上圍著母親合唱晚安曲。"
+                        ],
+                        explanation: "小說情節透過「失望抱怨 ➔ 轉念體貼媽媽 ➔ 讀信深受感動 ➔ 溫馨合唱」展現成長。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【場景位置大風吹 16/6】馬區夫人拿出父親的信時，四姐妹分別在什麼位置？請依課文描寫順序排列：",
+                        items: [
+                            "馬區夫人坐在椅子上，拿出孩子父親的信。",
+                            "大姐美格和四妹愛米分別靠在母親的兩旁。",
+                            "三妹佩斯坐在母親的腳邊。",
+                            "二姐喬走到母親背後，從她的肩頭上窺看著信上的字。"
+                        ],
+                        explanation: "作者以「信」為核心，安排四姐妹緊緊圍繞母親的位置，烘托一家人深厚的感情。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文內容理解 17/6】馬區先生為什麼會破產，導致一家人過著貧苦的生活？",
+                        options: [
+                            "因為他設立學校幫助別人而不幸失敗",
+                            "因為他喜歡賭博把家產都輸光了",
+                            "因為他懶惰不願意出門工作",
+                            "因為他們家被小偷偷走了所有的錢"
+                        ],
+                        correctOption: "因為他設立學校幫助別人而不幸失敗",
+                        explanation: "喬在為父親辯護時說：「爸爸不是故意破產的，他是因為設立學校才不幸失敗的，好人絕不該自私自利。」"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文內容理解 18/6】佩斯在母親回家前做了哪一件貼心的小事，讓喬決定送母親一雙新拖鞋？",
+                        options: [
+                            "佩斯把母親的拖鞋取來烤暖和，大家發現拖鞋已經太破舊了",
+                            "佩斯不小心把母親的拖鞋掉進壁爐裡燒壞了",
+                            "佩斯看到母親的帽子破了一個大洞",
+                            "佩斯發現母親的鋼琴壞掉了不能彈奏"
+                        ],
+                        correctOption: "佩斯把母親的拖鞋取來烤暖和，大家發現拖鞋已經太破舊了",
+                        explanation: "從烤拖鞋的細節，自然帶出母親平時省吃儉用、把最好的留給孩子的無私形象。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【課文內容理解 19/6】父親在戰場上寄來的信中寫了什麼內容，讓四姐妹讀完後覺得對不起父親？",
+                        options: [
+                            "信中完全沒寫戰場的危險與困難，只寫軍中生活並給予女兒滿滿的愛護與鼓勵",
+                            "信中嚴厲責備四姐妹不應該抱怨沒有耶誕禮物",
+                            "信中說父親很快就會帶著一大筆財富回家了",
+                            "信中要求四姐妹每天都要幫忙做更多的家務"
+                        ],
+                        correctOption: "信中完全沒寫戰場的危險與困難，只寫軍中生活並給予女兒滿滿的愛護與鼓勵",
+                        explanation: "父親在寒冷危險的戰場仍處處為家人著想，對比家裡有壁爐、熱飯與暖床，讓四姐妹感到慚愧與感動。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【場景氛圍分析 20/6】課文最後一段描寫「外面的雪光照亮著院中的樹影，好像夜神正聆聽著從窗口傳出的歌聲呢！」這營造出什麼氛圍？",
+                        options: [
+                            "寧靜、祥和、充滿愛與幸福的家庭氛圍",
+                            "寒冷、可怕、令人感到孤單寂寞的氛圍",
+                            "緊張、刺激、好像馬上要有壞人闖進來的氛圍",
+                            "悲傷、絕望、對未來毫無希望的氛圍"
+                        ],
+                        correctOption: "寧靜、祥和、充滿愛與幸福的家庭氛圍",
+                        explanation: "透過雪光、樹影與晚安曲的歌聲，呼應居里夫人名言「一家人能夠相互密切合作，才是世界上唯一的真正幸福」。"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                lesson: "第十一課《下午茶風波》",
+                title: "第6關：綠屋的衝突與和解任務",
+                badgeIcon: "🫖",
+                color: "emerald",
+                rule: "本關共 20 題！完整複習第十一課生字（楓、潑、恢、莓、廳、額、灌、醉、釀、替、諒、脣、奔、乞、某、煥、橇、鈴、迴）以及《綠屋的安妮》情節衝突！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊句子中寫錯的「生字」，進行手術修正：",
+                        wrongSentence: "原來架子上那瓶不是草莓汁，而是瑪麗亞糧的葡萄酒，她跟安妮講錯位置了。",
+                        wrongChar: "糧",
+                        options: ["釀", "糧", "浪", "娘"],
+                        correctOption: "釀",
+                        explanation: "「釀酒」（ㄋㄧㄤˋ）是用發酵方法製酒，部首是「酉」部（與酒有關）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出巴利夫人拒絕原諒安妮這段話中的「錯別字」：",
+                        wrongSentence: "安妮含淚苦苦哀求涼解，但巴利夫人仍舊板著一張臉不准戴安娜和她玩。",
+                        wrongChar: "涼",
+                        options: ["諒", "涼", "亮", "量"],
+                        correctOption: "諒",
+                        explanation: "「諒解」（ㄌㄧㄤˋ ㄐㄧㄝˇ）是體諒、寬恕的意思，言部；「涼」則是冰涼。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出安妮下定決心這句話中的「錯別字」：",
+                        wrongSentence: "過一會兒，她緊閉雙辰，下了大決心似的，頂著寒風奔往巴利家。",
+                        wrongChar: "辰",
+                        options: ["脣", "唇", "晨", "振"],
+                        correctOption: "脣",
+                        explanation: "課本標準生字為「雙脣」（ㄔㄨㄣˊ），下面是「肉（月）」部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出戴安娜哭訴這段話中的「錯別字」：",
+                        wrongSentence: "戴安娜傷心的說：「媽媽還是不准我跟你來往。我百般氣求，她才准許我用十分鐘話別。」",
+                        wrongChar: "氣",
+                        options: ["乞", "迄", "吃", "訖"],
+                        correctOption: "乞",
+                        explanation: "「乞求」（ㄑㄧˇ ㄑㄧㄡˊ）是苦苦請求的意思，乙部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出結局這段優美描寫中的「錯別字」：",
+                        wrongSentence: "直到晚上，她神采換發的踏著雪地回來，遠方的雪橇鈴音清脆悅耳。",
+                        wrongChar: "換",
+                        options: ["煥", "喚", "渙", "瘓"],
+                        correctOption: "煥",
+                        explanation: "「神采煥發」（ㄏㄨㄢˋ）形容精神飽滿、光彩照人，火部；「換」則是交換。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組「　」中的生字，哪一組讀音完全正確？",
+                        options: [
+                            "雪「橇」鈴音：ㄑㄧㄠ／「迴」盪山野：ㄏㄨㄟˊ",
+                            "「釀」酒：ㄖㄤˋ／「灌」醉：ㄍㄨㄢˋ",
+                            "前「額」：ㄎㄜˋ／「恢」復：ㄏㄨㄟ",
+                            "「某」一天：ㄇㄡˇ／「奔」跑：ㄅㄣˋ"
+                        ],
+                        correctOption: "雪「橇」鈴音：ㄑㄧㄠ／「迴」盪山野：ㄏㄨㄟˊ",
+                        explanation: "「釀」酒讀ㄋㄧㄤˋ；前「額」讀ㄜˊ；「奔」跑讀ㄅㄣ（一聲）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【部首病歷表 7/7】關於第十一課生字「廳、醉、替、奔」的部首，下列何者正確？",
+                        options: [
+                            "「廳」是广部，「醉」是酉部，「替」是曰部，「奔」是大部",
+                            "「廳」是厂部，「醉」是卒部，「替」是日部，「奔」是十部",
+                            "「廳」是广部，「醉」是酒部，「替」是夫部，「奔」是大部",
+                            "「廳」是丁部，「醉」是酉部，「替」是曰部，「奔」是廾部"
+                        ],
+                        correctOption: "「廳」是广部，「醉」是酉部，「替」是曰部，「奔」是大部",
+                        explanation: "「廳」（广部，與建築物有關）、「醉」（酉部，與酒有關）、「替」（曰部）、「奔」（大部）。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：看到好朋友突然頭暈站不穩，嚇得兩隻手在空中亂揮、雙腳不知道該往哪裡站，完全慌了神。",
+                        options: ["手足無措", "胸有成竹", "從容不迫", "穩如泰山"],
+                        correctOption: "手足無措",
+                        explanation: "「手足無措」形容舉動慌張，不知道該怎麼辦。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：聽到女兒竟然喝醉酒回家，氣得雙腳跳起來大吼大叫，像打雷一樣震怒。",
+                        options: ["暴跳如雷", "心平氣和", "眉開眼笑", "忍俊不禁"],
+                        correctOption: "暴跳如雷",
+                        explanation: "「暴跳如雷」形容人急怒到極點，像打雷一樣猛烈發作。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：被禁止和好朋友來往，低著頭、肩膀垮下來，整個人看起來非常沮喪、沒有精神。",
+                        options: ["垂頭喪氣", "神采煥發", "昂首闊步", "興高采烈"],
+                        correctOption: "垂頭喪氣",
+                        explanation: "「垂頭喪氣」形容失望、沮喪的神情。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 11/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：為了照顧生病的小妹妹，整個晚上都沒有睡覺、也沒有休息，一直守在床邊忙進忙出。",
+                        options: ["不眠不休", "高枕無憂", "無所事事", "半途而廢"],
+                        correctOption: "不眠不休",
+                        explanation: "「不眠不休」指不睡覺也不休息，形容非常辛勞或專注。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 12/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：兩位好朋友解開誤會後，開心地手牽著手一起笑著轉圈圈，感情回復到像當初一樣好。",
+                        options: ["和好如初", "分道揚鑣", "反目成仇", "形同陌路"],
+                        correctOption: "和好如初",
+                        explanation: "「和好如初」指發生爭執或誤會後，重新恢復到像最初一樣的好交情。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】由生字「煥」延伸的成語：形容事物經過整頓或改變後，呈現出全新、美好的面貌。這是哪個成語？",
+                        clue: "🎭 動作提示：把舊房間大掃除並重新粉刷油漆後，推開門眼睛一亮，變得像全新的一樣！",
+                        options: ["煥然一新", "一成不變", "破舊不堪", "陳陳相因"],
+                        correctOption: "煥然一新",
+                        explanation: "「煥然一新」形容呈現出嶄新的氣象或面貌。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 14/7】由生字「醉」延伸的成語：形容人全心全意投入某件事物中，到達著迷、陶醉的境界。這是哪個成語？",
+                        clue: "🎭 動作提示：戴上耳機聽著優美的音樂，閉上眼睛跟著旋律輕輕搖擺，完全沉浸在音樂裡。",
+                        options: ["如癡如醉", "醉生夢死", "酒酣耳熱", "清醒自持"],
+                        correctOption: "如癡如醉",
+                        explanation: "「如癡如醉」形容神態失常、失去自制力，多用來形容人對事物極度迷戀或陶醉。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照第十一課《下午茶風波》的情節發展，排出正確順序：",
+                        items: [
+                            "安妮邀請戴安娜喝下午茶，卻誤將葡萄酒當成草莓汁請她喝了三大杯。",
+                            "戴安娜酒醉回家，巴利夫人誤以為安妮故意灌醉女兒，禁止兩人來往。",
+                            "安妮鼓起勇氣親自向巴利夫人道歉解釋，卻仍遭到冷酷拒絕。",
+                            "寒冬夜裡戴安娜妹妹得了喉炎，安妮冷靜救治蜜妮，終於化解誤會。"
+                        ],
+                        explanation: "情節脈絡：誤拿美酒（起因）➔ 遭到誤會（衝突一）➔ 道歉被拒（衝突二）➔ 救人化解（和解結局）。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【急救行動大風吹 16/6】寒冬夜裡蜜妮得了喉炎，安妮趕到巴利家後依序採取了哪些行動？請排列順序：",
+                        items: [
+                            "馬修立刻出門去請醫師，安妮則自信表示自己有照顧病人的經驗。",
+                            "安妮一進屋先冷靜檢查蜜妮的病情。",
+                            "接著熟練指揮準備熱水，並幫蜜妮換上舒服的衣服。",
+                            "不眠不休守候到半夜三點醫師到達，成功讓蜜妮度過危險期。"
+                        ],
+                        explanation: "這個危機事件展現了安妮在緊要關頭的冷靜、機智與豐富的生活經驗。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【因果推論 17/6】為什麼安妮會把葡萄酒當成草莓汁請戴安娜喝？",
+                        options: [
+                            "因為瑪麗亞把草莓汁放的位置跟安妮講錯了，安妮誤拿了瑪麗亞釀的葡萄酒",
+                            "因為安妮想要惡作劇，故意看看戴安娜喝醉的樣子",
+                            "因為草莓汁的瓶子和葡萄酒的瓶子貼了同一張標籤",
+                            "因為戴安娜自己偷偷跑去廚房把葡萄酒拿出來喝"
+                        ],
+                        correctOption: "因為瑪麗亞把草莓汁放的位置跟安妮講錯了，安妮誤拿了瑪麗亞釀的葡萄酒",
+                        explanation: "這是無心之過，也說明了為什麼瑪麗亞後來願意主動去幫安妮向巴利夫人解釋。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【人物特質分析 18/6】雖然是無心之過，且巴利夫人非常生氣，安妮最後還是「緊閉雙脣，頂著寒風奔往巴利家」親自道歉。這展現了安妮什麼特質？",
+                        options: [
+                            "勇於承擔責任、真誠珍視友誼的勇氣",
+                            "愛面子、想跟巴利夫人大吵一架的衝動",
+                            "害怕被馬修和瑪麗亞責罵而逃出家門",
+                            "想趁機去巴利家再喝一杯草莓汁"
+                        ],
+                        correctOption: "勇於承擔責任、真誠珍視友誼的勇氣",
+                        explanation: "儘管心裡害怕，安妮為了挽回與戴安娜的友誼，依然選擇勇敢面對巴利夫人。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【場景烘托分析 19/6】課文開頭寫「十月的綠屋，楓紅層層，美景如畫」，結尾寫「珍珠般閃耀的星星發出溫柔的光芒」。這兩處景物描寫有什麼作用？",
+                        options: [
+                            "開頭烘托安妮招待好友的興奮愉悅；結尾反映她重獲友誼的溫馨幸福",
+                            "只是為了介紹加拿大的四季氣候變化",
+                            "開頭暗示馬上要發生可怕的災難；結尾表示天氣變得很冷",
+                            "用來對比安妮和戴安娜兩家人的房子大小"
+                        ],
+                        correctOption: "開頭烘托安妮招待好友的興奮愉悅；結尾反映她重獲友誼的溫馨幸福",
+                        explanation: "場景氛圍會隨著人物的心情與情節發展而變化，這是小說閱讀的重要線索！"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【語文讀寫應用 20/6】根據第十一課「語文讀寫」，小說中的「衝突」是如何產生的？",
+                        options: [
+                            "當角色採取行動追求目標時，遇到自身或外在的阻礙，就會產生衝突",
+                            "當小說裡的所有角色都過著一帆風順的日子時",
+                            "當作者忘記交代故事發生的時間與地點時",
+                            "當故事裡出現越多魔法與超能力時"
+                        ],
+                        correctOption: "當角色採取行動追求目標時，遇到自身或外在的阻礙，就會產生衝突",
+                        explanation: "「目標 ➔ 行動 ➔ 阻礙 ＝ 衝突」，正是衝突讓角色展現特質並推動故事發展。"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                lesson: "第十二課《橘子》＆ 學習地圖四",
+                title: "第7關：冬日列車與小說閱讀終極戰",
+                badgeIcon: "🍊",
+                color: "orange",
+                rule: "最終魔王關卡（20題）！完整複習第十二課生字（廂、頰、袱、瘡、屐、隧、卯、貫、岔、柵、欄、矮、陰、扔、茫、悶）與學習地圖四（設問修辭、小說閱讀三方法）！",
+                questions: [
+                    // === 單元一：🏥 漢字外科手術房（7題）===
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 1/7】請點擊句子中寫錯的「生字」，進行手術修正：",
+                        wrongSentence: "我看見那岔路的欄珊後，三個紅臉蛋的男孩站在一起，抬頭望著火車經過。",
+                        wrongChar: "珊",
+                        options: ["柵", "珊", "刪", "冊"],
+                        correctOption: "柵",
+                        explanation: "「欄柵」（ㄌㄢˊ ㄓㄚˋ）是用木頭或鐵條做成的阻隔物，所以是「木」部的「柵」。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 2/7】請找出女孩手部特寫這段描寫中的「錯別字」：",
+                        wrongSentence: "捧著包袱的那雙手滿是凍滄，緊緊抓著一張紅色的三等車票。",
+                        wrongChar: "滄",
+                        options: ["瘡", "滄", "倉", "創"],
+                        correctOption: "瘡",
+                        explanation: "「凍瘡」（ㄉㄨㄥˋ ㄔㄨㄤ）是皮膚受寒凍結引起的紅腫潰爛，部首是「疒（病）」部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 3/7】請找出女孩用力開窗這段話中的「錯別字」：",
+                        wrongSentence: "火車衝進隧道，於此同時，女孩卵足全力將窗子打開了，一股濃煙湧入車廂。",
+                        wrongChar: "卵",
+                        options: ["卯", "卵", "柳", "迎"],
+                        correctOption: "卯",
+                        explanation: "「卯足全力」（ㄇㄠˇ）指使出全部力氣，注意左邊沒有點（卵才有兩點）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 4/7】請找出女孩神情這句話中的「錯別字」：",
+                        wrongSentence: "女孩對我的反應毫不在意，她全神慣注的盯著火車前進的方向。",
+                        wrongChar: "慣",
+                        options: ["貫", "慣", "冠", "灌"],
+                        correctOption: "貫",
+                        explanation: "「全神貫注」（ㄍㄨㄢˋ）指精神高度集中，貫通於一處，貝部。"
+                    },
+                    {
+                        unit: 1,
+                        type: "surgery",
+                        prompt: "【漢字手術房 5/7】請找出男孩身影這段描寫中的「錯別字」：",
+                        wrongSentence: "他們的個子都很委小，就像是被這陰暗沉重的天空給壓迫的。",
+                        wrongChar: "委",
+                        options: ["矮", "委", "萎", "魏"],
+                        correctOption: "矮",
+                        explanation: "「矮小」（ㄞˇ ㄒㄧㄠˇ）形容身材短小，矢部（古時用箭矢衡量高度，短如矢即為矮）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【字音字形手術台 6/7】下列各組「　」中的生字，哪一組讀音完全正確？",
+                        options: [
+                            "木「屐」聲：ㄐㄧ／包「袱」：ㄈㄨˊ",
+                            "「岔」路：ㄆㄣˊ／「隧」道：ㄙㄨㄟˋ",
+                            "臉「頰」：ㄒㄧㄚˊ／蒼「茫」：ㄇㄤˊ",
+                            "「扔」出去：ㄖㄥˋ／鬱「悶」：ㄇㄣ"
+                        ],
+                        correctOption: "木「屐」聲：ㄐㄧ／包「袱」：ㄈㄨˊ",
+                        explanation: "「岔」路讀ㄔㄚˋ；臉「頰」讀ㄐㄧㄚˊ；「扔」出去讀ㄖㄥ（一聲）。"
+                    },
+                    {
+                        unit: 1,
+                        type: "choice",
+                        prompt: "【部首病歷表 7/7】關於第十二課生字「廂、頰、屐、岔」的部首，下列何者正確？",
+                        options: [
+                            "「廂」是厂部，「頰」是頁部，「屐」是尸部，「岔」是山部",
+                            "「廂」是广部，「頰」是夾部，「屐」是彳部，「岔」是分部",
+                            "「廂」是木部，「頰」是頁部，「屐」是尸部，「岔」是刀部",
+                            "「廂」是厂部，「頰」是人部，「屐」是夂部，「岔」是山部"
+                        ],
+                        correctOption: "「廂」是厂部，「頰」是頁部，「屐」是尸部，「岔」是山部",
+                        explanation: "「廂」（厂部，注意不是广部！）、「頰」（頁部，與頭部臉部有關）、「屐」（尸部）、「岔」（山部）。"
+                    },
+                    // === 單元二：🎭 成語比手畫腳（7題）===
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 8/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：雙手抱在胸前，臉上沒有任何表情，冷冷的在旁邊看著事情發生，一點也不想幫忙。",
+                        options: ["冷眼旁觀", "熱心助人", "拔刀相助", "挺身而出"],
+                        correctOption: "冷眼旁觀",
+                        explanation: "「冷眼旁觀」指用冷靜或冷漠的態度在旁觀看，不參與其中。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 9/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：眼睛一眨也不眨地緊盯著前方，連旁邊有人咳嗽都完全沒聽見，精神高度集中。",
+                        options: ["全神貫注", "心不在焉", "東張西望", "三心二意"],
+                        correctOption: "全神貫注",
+                        explanation: "「全神貫注」形容精神高度集中。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 10/7】請看動作提示猜出本課成語：",
+                        clue: "🎭 動作提示：看到橘子從車窗飛向三個男孩的那一瞬間，猛然拍了一下額頭，心裡所有的疑惑一下子全解開了！",
+                        options: ["恍然大悟", "百思不解", "一頭霧水", "半信半疑"],
+                        correctOption: "恍然大悟",
+                        explanation: "「恍然大悟」形容一下子完全明白過來。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 11/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：垂頭喪氣地坐在椅子上嘆氣，覺得世界上所有的事情都好無聊、一點趣味也沒有。",
+                        options: ["索然無味", "津津有味", "耐人尋味", "趣味橫生"],
+                        correctOption: "索然無味",
+                        explanation: "「索然無味」形容事物枯燥乏味，一點趣味也沒有。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【成語比手畫腳 12/7】請看動作提示猜出本課語詞：",
+                        clue: "🎭 動作提示：聽到列車員催促，慌慌張張衝進車廂，頭髮亂糟糟、圍巾也髒兮兮，看起來十分困頓不堪。",
+                        options: ["狼狽不堪", "衣冠楚楚", "神采奕奕", "從容不迫"],
+                        correctOption: "狼狽不堪",
+                        explanation: "「狼狽」形容困頓、窘迫的樣子。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 13/7】由生字「貫」延伸的成語：比喻學問淵博，把古今中外的知識全都融會貫通。這是哪個成語？",
+                        clue: "🎭 動作提示：左手翻閱古代竹簡，右手操作現代電腦，把所有知識全部串連在一起。",
+                        options: ["博古通今", "學貫中西", "一知半解", "孤陋寡聞"],
+                        correctOption: "學貫中西",
+                        explanation: "「學貫中西」形容學問淵博，貫通中國和西方的學術。"
+                    },
+                    {
+                        unit: 2,
+                        type: "idiom",
+                        prompt: "【生字延伸成語 14/7】由生字「悶」延伸的成語：形容心裡有煩惱或心事不說出來，獨自一人感到鬱悶不樂。這是哪個成語？",
+                        clue: "🎭 動作提示：一個人坐在角落托著下巴、眉頭深鎖，一聲不吭地嘆氣。",
+                        options: ["悶悶不樂", "歡天喜地", "手舞足蹈", "心花怒放"],
+                        correctOption: "悶悶不樂",
+                        explanation: "「悶悶不樂」形容心事重重、不高興的樣子。"
+                    },
+                    // === 單元三：🌪️ 課文順序大風吹（6題）===
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【課文順序大風吹 15/6】請依照第十二課《橘子》的情節發展與主角心境變化，排出正確順序：",
+                        items: [
+                            "冬日傍晚坐在二等車廂裡，主角感到無比疲倦與沉鬱。",
+                            "拿著三等車票的女孩慌張走進車廂，主角冷眼打量她狼狽的外表。",
+                            "火車進隧道前女孩卯足全力開窗，鑽出隧道後將橘子扔向柵欄後送行的弟弟們。",
+                            "主角恍然大悟並深感喜悅，忘記了原本鬱悶無聊的人生感受。"
+                        ],
+                        explanation: "全課透過「主角原本的冷漠沉鬱 ➔ 女孩開窗扔橘的暖舉 ➔ 主角心靈被療癒」形成強烈對比。"
+                    },
+                    {
+                        unit: 3,
+                        type: "sequence",
+                        prompt: "【小說閱讀方法大風吹 16/6】根據學習地圖四「小說閱讀」的三個方法，請排列出讀懂小說的步驟順序：",
+                        items: [
+                            "理清情節線索：繪製事件發展，掌握情節變化與脈絡。",
+                            "掌握角色：釐清人物關係，並從動作、神態推測人物特質。",
+                            "把握場景氛圍：透過時間、地點與環境描寫，感受烘托的人物心情。",
+                            "體會小說主題：歸納作者透過文字想傳達的中心思想（小說的靈魂）。"
+                        ],
+                        explanation: "學習地圖四指出：結合「情節、角色、場景」三要素，就能讀懂小說的靈魂（主題）！"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【人物刻畫分析 17/6】作者在第三段細膩描寫女孩「乾枯的頭髮、髒汙的淡綠色圍巾、滿是凍瘡的雙手」，這些『外表』細節有什麼作用？",
+                        options: [
+                            "直接呈現女孩生活的清苦與艱困，讓讀者推論她可能是要去外地工作貼補家用",
+                            "說明女孩不愛乾淨，出門前都不洗臉梳頭",
+                            "暗示女孩其實是一位偽裝成窮人的富家千金",
+                            "證明火車車廂裡的暖氣壞掉了"
+                        ],
+                        correctOption: "直接呈現女孩生活的清苦與艱困，讓讀者推論她可能是要去外地工作貼補家用",
+                        explanation: "透過外表細節的刻畫，更能反襯出她把懷裡僅有的幾顆橘子送給弟弟們有多麼珍貴與無私！"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【設問修辭判別 18/6】學習地圖四介紹了「疑問（懸問）、激問（反問）、提問」三種設問。下列哪一句屬於自問自答的『提問』？",
+                        options: [
+                            "珍珠奶茶美味的關鍵是什麼？就在於粉圓和奶茶的聯袂演出。",
+                            "就算停止送禮，對戰爭又會有多少幫助呢？",
+                            "如果你是老虎，面對狐狸的誘導，你會選擇相信，還是會再思考評估？",
+                            "女孩應該是去外地工作的，把懷裡的橘子扔出去送給弟弟們。"
+                        ],
+                        correctOption: "珍珠奶茶美味的關鍵是什麼？就在於粉圓和奶茶的聯袂演出。",
+                        explanation: "先提出問題「關鍵是什麼？」，緊接着自己回答「就在於……」，這就是「提問」修辭。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【設問修辭判別 19/6】學習地圖四：「如果你是老虎，面對狐狸的誘導，你會選擇相信，還是會再思考評估？」這屬於哪一種設問？",
+                        options: [
+                            "疑問（懸問）：作者心有疑問，提出問題但沒有提供答案，引導讀者自行思考",
+                            "激問（反問）：明知故問，答案就在問題的反面",
+                            "提問：自己提出問題，再自行回答",
+                            "誇飾：故意誇大老虎的力氣"
+                        ],
+                        correctOption: "疑問（懸問）：作者心有疑問，提出問題但沒有提供答案，引導讀者自行思考",
+                        explanation: "沒有標準答案、旨在激發讀者思考的問句，屬於「疑問（懸問）」。"
+                    },
+                    {
+                        unit: 3,
+                        type: "choice",
+                        prompt: "【小說主題體悟 20/6】第十二課《橘子》最後，為什麼主角看著鮮豔的橘子飛向男孩們，靈魂深處會升起一股莫名的喜悅？",
+                        options: [
+                            "因為他感受到女孩對家人無私付出的愛與高貴，這份溫暖驅散了他內心的冷漠與疲倦",
+                            "因為他最喜歡吃橘子，看到橘子就覺得肚子不餓了",
+                            "因為女孩終於把車窗關起來，車廂裡不再有濃煙了",
+                            "因為火車終於要到達終點站，他可以下車回家了"
+                        ],
+                        correctOption: "因為他感受到女孩對家人無私付出的愛與高貴，這份溫暖驅散了他內心的冷漠與疲倦",
+                        explanation: "呼應張曼娟私語：「為他人付出的人生，是深刻的，讓自己也忘記了一直壓在心上的沉悶與疲勞。」"
+                    }
+                ]
+            }
+        ];
+
+        // 遊戲狀態管理
+        let state = {
+            passedStages: {}, // 紀錄各關最高分 { 1: 100, 2: 80 ... }
+            currentStageIndex: 0,
+            currentQuestionIndex: 0,
+            score: 0,
+            answered: false,
+            selectedSequence: [] // 用於排序題的暫存陣列
+        };
+
+        // 顏色主題對照表
+        const COLOR_MAP = {
+            rose: { bg: "bg-rose-500", light: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" },
+            amber: { bg: "bg-amber-500", light: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
+            indigo: { bg: "bg-indigo-600", light: "bg-indigo-50", text: "text-indigo-700", border: "border-indigo-200" },
+            teal: { bg: "bg-teal-600", light: "bg-teal-50", text: "text-teal-700", border: "border-teal-200" },
+            emerald: { bg: "bg-emerald-600", light: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+            orange: { bg: "bg-orange-500", light: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" }
+        };
+
+        // 初始化頁面
+        function init() {
+            renderHub();
+        }
+
+        // 渲染總覽地圖
+        function renderHub() {
+            const grid = document.getElementById('stages-grid');
+            grid.innerHTML = '';
+
+            let passedCount = 0;
+
+            STAGES.forEach((stage, idx) => {
+                const bestScore = state.passedStages[stage.id] || 0;
+                const isPassed = bestScore >= 80;
+                if (isPassed) passedCount++;
+
+                const theme = COLOR_MAP[stage.color] || COLOR_MAP.indigo;
+
+                const card = document.createElement('div');
+                card.className = `stage-card bg-white rounded-3xl p-6 shadow-md border-2 ${isPassed ? 'border-emerald-400' : 'border-slate-100'} flex flex-col justify-between relative overflow-hidden`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-black px-3 py-1 rounded-full ${theme.light} ${theme.text}">
+                                ${stage.lesson}
+                            </span>
+                            ${isPassed 
+                                ? `<span class="bg-emerald-100 text-emerald-700 text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1">🏅 已過關 (${bestScore}%)</span>`
+                                : `<span class="bg-slate-100 text-slate-500 text-xs font-bold px-2.5 py-1 rounded-full">目標 80%</span>`
+                            }
+                        </div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-3xl">${stage.badgeIcon}</span>
+                            <h3 class="text-lg font-black text-slate-900 leading-snug">${stage.title}</h3>
+                        </div>
+                        <p class="text-xs font-bold text-slate-500 mb-4">🏥 手術房(7) ＋ 🎭 成語(7) ＋ 🌪️ 大風吹(6)</p>
+                    </div>
+                    <button onclick="startStage(${idx})" class="w-full py-3 rounded-xl font-black text-sm text-white shadow-sm transition ${isPassed ? 'bg-emerald-600 hover:bg-emerald-700' : theme.bg + ' hover:opacity-90'}">
+                        ${isPassed ? '🔄 再次複習挑戰' : '🚀 進入關卡挑戰'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 更新頂部徽章數量
+            document.getElementById('badge-count').textContent = `${passedCount} / ${STAGES.length}`;
+
+            // 若全部 7 關皆達 80% 以上，顯示慶祝橫幅
+            const banner = document.getElementById('all-clear-banner');
+            if (passedCount === STAGES.length) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // 切換視圖顯示
+        function switchView(viewId) {
+            ['hub-view', 'stage-view', 'result-view'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showHub() {
+            renderHub();
+            switchView('hub-view');
+        }
+
+        // 開始指定關卡
+        function startStage(index) {
+            state.currentStageIndex = index;
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.answered = false;
+
+            const stage = STAGES[index];
+            document.getElementById('stage-tag').textContent = stage.lesson;
+            document.getElementById('stage-title').textContent = `${stage.badgeIcon} ${stage.title}`;
+            document.getElementById('stage-rule').textContent = stage.rule;
+
+            switchView('stage-view');
+            renderQuestion();
+        }
+
+        function retryStage() {
+            startStage(state.currentStageIndex);
+        }
+
+        // 渲染當前題目
+        function renderQuestion() {
+            const stage = STAGES[state.currentStageIndex];
+            const q = stage.questions[state.currentQuestionIndex];
+            state.answered = false;
+
+            // 更新計分板
+            document.getElementById('question-progress').textContent = `${state.currentQuestionIndex + 1} / ${stage.questions.length}`;
+            document.getElementById('current-score').textContent = `${state.score} %`;
+
+            // 更新三大單元標籤與進度指示條
+            const unitBadge = document.getElementById('unit-badge');
+            const tab1 = document.getElementById('tab-unit-1');
+            const tab2 = document.getElementById('tab-unit-2');
+            const tab3 = document.getElementById('tab-unit-3');
+
+            [tab1, tab2, tab3].forEach(t => {
+                t.classList.remove('bg-rose-100', 'text-rose-800', 'bg-amber-100', 'text-amber-800', 'bg-emerald-100', 'text-emerald-800', 'border-b-4', 'border-rose-500', 'border-amber-500', 'border-emerald-500');
+                t.classList.add('text-slate-400');
+            });
+
+            if (q.unit === 1) {
+                unitBadge.textContent = "🏥 單元一：漢字外科手術房（第 1～7 題）";
+                unitBadge.className = "text-xs font-black px-3 py-0.5 rounded-md bg-rose-500 text-white";
+                tab1.classList.remove('text-slate-400');
+                tab1.classList.add('bg-rose-100', 'text-rose-800', 'border-b-4', 'border-rose-500');
+            } else if (q.unit === 2) {
+                unitBadge.textContent = "🎭 單元二：成語比手畫腳（第 8～14 題）";
+                unitBadge.className = "text-xs font-black px-3 py-0.5 rounded-md bg-amber-400 text-slate-900";
+                tab2.classList.remove('text-slate-400');
+                tab2.classList.add('bg-amber-100', 'text-amber-800', 'border-b-4', 'border-amber-500');
+            } else {
+                unitBadge.textContent = "🌪️ 單元三：課文順序大風吹（第 15～20 題）";
+                unitBadge.className = "text-xs font-black px-3 py-0.5 rounded-md bg-emerald-500 text-white";
+                tab3.classList.remove('text-slate-400');
+                tab3.classList.add('bg-emerald-100', 'text-emerald-800', 'border-b-4', 'border-emerald-500');
+            }
+
+            // 隱藏解析框
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const container = document.getElementById('question-container');
+            container.innerHTML = '';
+
+            // 題目標題
+            const promptEl = document.createElement('h3');
+            promptEl.className = "text-lg sm:text-xl font-black text-slate-900 mb-5 leading-relaxed";
+            promptEl.textContent = q.prompt;
+            container.appendChild(promptEl);
+
+            // 依據題型生成不同互動介面
+            if (q.type === 'surgery') {
+                renderSurgeryQuestion(q, container);
+            } else if (q.type === 'idiom' || q.type === 'choice') {
+                renderChoiceQuestion(q, container);
+            } else if (q.type === 'sequence') {
+                renderSequenceQuestion(q, container);
+            }
+        }
+
+        // 題型一：🏥 漢字外科手術房（兩步驟：1.點擊錯字 2.選擇正確字）
+        function renderSurgeryQuestion(q, container) {
+            const sentenceText = q.wrongSentence || q.customSentence || q.displaySentence;
+            const chars = Array.from(sentenceText);
+
+            const board = document.createElement('div');
+            board.className = "bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-5 sm:p-6 mb-6";
+            board.innerHTML = `
+                <div class="text-xs font-bold text-rose-600 mb-3 flex items-center gap-1.5">
+                    <span>🩺 第一步：請用手術刀（點擊）找出句子中生病的「錯別字」</span>
+                </div>
+                <div id="surgery-chars" class="flex flex-wrap gap-1.5 sm:gap-2 text-xl sm:text-2xl font-black text-slate-800 leading-loose"></div>
+            `;
+            container.appendChild(board);
+
+            const charsWrap = board.querySelector('#surgery-chars');
+            let targetIndex = sentenceText.indexOf(q.wrongChar);
+
+            chars.forEach((ch, i) => {
+                // 標點符號不可點
+                if (/[，。、！？：「」『』；]/.test(ch)) {
+                    const span = document.createElement('span');
+                    span.className = "px-1 py-1 text-slate-400 select-none";
+                    span.textContent = ch;
+                    charsWrap.appendChild(span);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = "char-btn px-2.5 py-1.5 rounded-xl bg-white border border-rose-200 shadow-sm font-black cursor-pointer";
+                    btn.textContent = ch;
+                    btn.onclick = () => {
+                        if (state.answered) return;
+                        if (i === targetIndex) {
+                            // 抓到錯字！展開第二步選字治療
+                            btn.classList.remove('bg-white', 'border-rose-200');
+                            btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'scale-110');
+                            step2Wrap.classList.remove('hidden');
+                        } else {
+                            // 點錯字，輕微晃動提示
+                            btn.classList.add('shake', 'bg-slate-200', 'text-slate-400');
+                            setTimeout(() => btn.classList.remove('shake'), 450);
+                        }
+                    };
+                    charsWrap.appendChild(btn);
+                }
+            });
+
+            // 第二步：選擇正確字替換
+            const step2Wrap = document.createElement('div');
+            step2Wrap.className = "hidden pop-in bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5";
+            step2Wrap.innerHTML = `
+                <div class="text-sm font-black text-emerald-800 mb-3">
+                    ✨ 精準定位病灶「${q.wrongChar}」！第二步：請選出正確的字進行縫合：
+                </div>
+                <div id="surgery-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            `;
+            container.appendChild(step2Wrap);
+
+            const optWrap = step2Wrap.querySelector('#surgery-options');
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "py-3 px-4 rounded-xl bg-white hover:bg-emerald-600 hover:text-white border-2 border-emerald-300 font-black text-2xl text-slate-800 shadow-sm transition";
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    if (state.answered) return;
+                    const isCorrect = opt === q.correctOption;
+                    handleAnswer(isCorrect, q.explanation, btn);
+                };
+                optWrap.appendChild(btn);
+            });
+        }
+
+        // 題型二：🎭 成語情境秀 ＆ 綜合選擇題
+        function renderChoiceQuestion(q, container) {
+            if (q.clue) {
+                const clueBox = document.createElement('div');
+                clueBox.className = "bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 text-amber-900 font-bold text-sm sm:text-base";
+                clueBox.textContent = q.clue;
+                container.appendChild(clueBox);
+            }
+
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3.5";
+
+            q.options.forEach((opt, idx) => {
+                const labels = ['A', 'B', 'C', 'D'];
+                const btn = document.createElement('button');
+                btn.className = "text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 font-bold text-slate-800 transition flex items-start gap-3";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-black shrink-0 mt-0.5">${labels[idx]}</span>
+                    <span class="leading-snug">${opt}</span>
+                `;
+                btn.onclick = () => {
+                    if (state.answered) return;
+                    const isCorrect = opt === q.correctOption;
+                    // 標示對錯顏色
+                    if (isCorrect) {
+                        btn.classList.remove('bg-slate-50', 'border-slate-200');
+                        btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                    } else {
+                        btn.classList.remove('bg-slate-50', 'border-slate-200');
+                        btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                    }
+                    handleAnswer(isCorrect, q.explanation);
+                };
+                grid.appendChild(btn);
+            });
+
+            container.appendChild(grid);
+        }
+
+        // 題型三：🌪️ 課文順序大風吹（點擊事件卡依序排列）
+        function renderSequenceQuestion(q, container) {
+            state.selectedSequence = [];
+            // 複製並打亂順序（確保跟原順序不同）
+            let shuffled = q.items.map((text, originalIndex) => ({ text, originalIndex }));
+            do {
+                shuffled.sort(() => Math.random() - 0.5);
+            } while (shuffled.every((item, idx) => item.originalIndex === idx));
+
+            const instruction = document.createElement('p');
+            instruction.className = "text-xs sm:text-sm font-bold text-indigo-600 mb-4";
+            instruction.textContent = "🌪️ 卡片被大風吹亂了！請依照課文發生的「先後順序」，依序點擊下方卡片：";
+            container.appendChild(instruction);
+
+            // 已排列區
+            const targetArea = document.createElement('div');
+            targetArea.className = "bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 mb-5 min-h-[140px] space-y-2";
+            targetArea.id = "seq-target-area";
+            targetArea.innerHTML = `<div class="text-xs text-slate-400 font-bold text-center py-6">點擊下方卡片將依序排入這裡（1 ➔ 4）</div>`;
+            container.appendChild(targetArea);
+
+            // 待選卡片池
+            const poolArea = document.createElement('div');
+            poolArea.className = "grid grid-cols-1 gap-2.5 mb-5";
+            poolArea.id = "seq-pool-area";
+
+            shuffled.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.className = "p-3.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 text-left font-bold text-sm sm:text-base text-slate-800 shadow-sm transition flex items-center gap-3";
+                btn.dataset.origIdx = item.originalIndex;
+                btn.innerHTML = `<span class="text-amber-500">🃏</span><span>${item.text}</span>`;
+                btn.onclick = () => {
+                    if (state.answered) return;
+                    if (state.selectedSequence.some(s => s.originalIndex === item.originalIndex)) return;
+                    state.selectedSequence.push(item);
+                    btn.classList.add('opacity-40', 'pointer-events-none', 'bg-slate-100');
+                    updateSequenceUI(q, targetArea, poolArea);
+                };
+                poolArea.appendChild(btn);
+            });
+
+            container.appendChild(poolArea);
+
+            // 操作按鈕列（重設 / 確認送出）
+            const actionRow = document.createElement('div');
+            actionRow.className = "flex justify-end gap-3";
+            actionRow.innerHTML = `
+                <button id="seq-reset-btn" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+                    ↺ 重新排列
+                </button>
+                <button id="seq-submit-btn" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition">
+                    ✅ 確認順序送出
+                </button>
+            `;
+            container.appendChild(actionRow);
+
+            actionRow.querySelector('#seq-reset-btn').onclick = () => {
+                if (state.answered) return;
+                state.selectedSequence = [];
+                poolArea.querySelectorAll('button').forEach(b => {
+                    b.classList.remove('opacity-40', 'pointer-events-none', 'bg-slate-100');
+                });
+                updateSequenceUI(q, targetArea, poolArea);
+            };
+
+            actionRow.querySelector('#seq-submit-btn').onclick = () => {
+                if (state.answered) return;
+                const isCorrect = state.selectedSequence.every((item, idx) => item.originalIndex === idx);
+                let fullExplanation = q.explanation;
+                if (!isCorrect) {
+                    const correctOrderText = q.items.map((t, i) => `(${i+1}) ${t}`).join(' ➔ ');
+                    fullExplanation += `\n【正確順序】：${correctOrderText}`;
+                }
+                handleAnswer(isCorrect, fullExplanation);
+            };
+        }
+
+        function updateSequenceUI(q, targetArea, poolArea) {
+            const submitBtn = document.getElementById('seq-submit-btn');
+            if (state.selectedSequence.length === 0) {
+                targetArea.innerHTML = `<div class="text-xs text-slate-400 font-bold text-center py-6">點擊下方卡片將依序排入這裡（1 ➔ 4）</div>`;
+                submitBtn.classList.add('hidden');
+                return;
+            }
+
+            targetArea.innerHTML = '';
+            state.selectedSequence.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = "p-3 rounded-xl bg-indigo-50 border border-indigo-200 font-bold text-sm sm:text-base text-indigo-950 flex items-center gap-3 pop-in";
+                row.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span>${item.text}</span>
+                `;
+                targetArea.appendChild(row);
+            });
+
+            if (state.selectedSequence.length === q.items.length) {
+                submitBtn.classList.remove('hidden');
+            } else {
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // 統一處理答題結果與解析顯示
+        function handleAnswer(isCorrect, explanation) {
+            state.answered = true;
+            const stage = STAGES[state.currentStageIndex];
+            const pointsPerQuestion = Math.round(100 / stage.questions.length);
+
+            if (isCorrect) {
+                state.score += pointsPerQuestion;
+            }
+
+            // 更新頂部得分
+            document.getElementById('current-score').textContent = `${state.score} %`;
+
+            // 顯示解析框
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const nextBtn = document.getElementById('next-btn');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-rose-50', 'border-rose-300', 'text-rose-950');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = `答對了！獲得 +${pointsPerQuestion}%`;
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = "差一點點！來看看知識解析吧：";
+            }
+
+            feedbackDesc.textContent = explanation;
+
+            // 判斷是否為最後一題
+            if (state.currentQuestionIndex === stage.questions.length - 1) {
+                nextBtn.textContent = "📊 查看本關結算";
+            } else {
+                nextBtn.textContent = "下一題 ➡️";
+            }
+
+            feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 進入下一題或結算
+        function nextQuestion() {
+            const stage = STAGES[state.currentStageIndex];
+            if (state.currentQuestionIndex < stage.questions.length - 1) {
+                state.currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 顯示單關結算畫面（80% 過關判斷）
+        function showResult() {
+            const stage = STAGES[state.currentStageIndex];
+            const finalScore = state.score;
+            const passed = finalScore >= 80;
+
+            // 儲存最高分紀錄
+            const prevBest = state.passedStages[stage.id] || 0;
+            if (finalScore > prevBest) {
+                state.passedStages[stage.id] = finalScore;
+            }
+
+            document.getElementById('result-score').textContent = `${finalScore}%`;
+            const bar = document.getElementById('result-bar');
+            bar.style.width = `${finalScore}%`;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const headingEl = document.getElementById('result-heading');
+            const msgEl = document.getElementById('result-message');
+
+            bar.classList.remove('bg-emerald-500', 'bg-rose-500');
+            msgEl.classList.remove('bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (passed) {
+                emojiEl.textContent = "🏅";
+                headingEl.textContent = `恭喜通過【${stage.title}】！`;
+                bar.classList.add('bg-emerald-500');
+                msgEl.classList.add('bg-emerald-100', 'text-emerald-800');
+                msgEl.textContent = `太棒了！你的正確率達到 ${finalScore}%（超越 80% 過關標準，答對 ${Math.round(finalScore/5)} / 20 題），成功點亮本關通關徽章！`;
+            } else {
+                emojiEl.textContent = "💪";
+                headingEl.textContent = `再接再厲！差一點就過關了`;
+                bar.classList.add('bg-rose-500');
+                msgEl.classList.add('bg-rose-100', 'text-rose-800');
+                msgEl.textContent = `本關正確率為 ${finalScore}%（答對 ${Math.round(finalScore/5)} / 20 題），未達 80% 過關門檻（需答對 16 題以上）。建議重新挑戰一次，把錯題觀念記熟喔！`;
+            }
+
+            switchView('result-view');
+        }
+
+        // 啟動程式
+        window.onload = init;
+    </script>
+</body>
+</html>
